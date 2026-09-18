@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Home · Job Board{% endblock %}
+{% block content %}
+  <h1>Welcome to Job Board</h1>
+  {% if user.is_authenticated %}
+    <p>You are signed in as a <strong>{{ user.get_role_display }}</strong>.</p>
+  {% else %}
+    <p>A meeting point for early-career job seekers and recruiters.</p>
+    <p><a href="{% url 'signup' %}">Create an account</a> or <a href="{% url 'login' %}">log in</a>.</p>
+  {% endif %}
+{% endblock %}

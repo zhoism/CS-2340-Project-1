@@ -1,0 +1,12 @@
+/* Placeholder styling, WILL BE EDITED later */
+:root { --ink: #1f2937; --accent: #2563eb; --bg: #f9fafb; }
+body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+.site-header { display: flex; justify-content: space-between; align-items: center;
+  padding: 0.75rem 1.5rem; background: white; border-bottom: 1px solid #e5e7eb; }
+.site-header nav { display: flex; gap: 1rem; align-items: center; }
+.site-header a { color: var(--accent); text-decoration: none; }
+.brand { font-weight: 700; font-size: 1.25rem; }
+.whoami { color: #6b7280; }
+.inline { display: inline; }
+.container { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+.messages { list-style: none; padding: 0; }
