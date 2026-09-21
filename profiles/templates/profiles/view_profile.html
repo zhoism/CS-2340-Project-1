@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+{% if profile.headline %}<p>{{ profile.headline }}</p>{% endif %}
+
+<a href="{% url 'profiles:edit' %}">Edit profile</a>
+
+<h2>Skills</h2>
+{% if profile.skills %}{{ profile.skills|linebreaks }}{% else %}<p>No skills added yet.</p>{% endif %}
+
+<h2>Education</h2>
+{% if profile.education %}{{ profile.education|linebreaks }}{% else %}<p>No education added yet.</p>{% endif %}
+
+<h2>Work Experience</h2>
+{% if profile.experience %}{{ profile.experience|linebreaks }}{% else %}<p>No work experience added yet.</p>{% endif %}
+
+<h2>Links</h2>
+<ul>
+  {% if profile.github_url %}<li><a href="{{ profile.github_url }}">GitHub</a></li>{% endif %}
+  {% if profile.linkedin_url %}<li><a href="{{ profile.linkedin_url }}">LinkedIn</a></li>{% endif %}
+  {% if profile.portfolio_url %}<li><a href="{{ profile.portfolio_url }}">Portfolio</a></li>{% endif %}
+</ul>
+{% endblock %}
