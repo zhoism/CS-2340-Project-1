@@ -18,6 +18,18 @@
           {% csrf_token %}
           <button type="submit">Log out</button>
         </form>
+
+        <!--link to profile, shows pfp if there is one-->
+        <a href="{% url 'profiles:view' %}">
+          {% if user.jobseekerprofile.pfp %}
+            <img src="{{ user.jobseekerprofile.pfp.url }}" class="nav-pfp" alt="Profile photo">
+          {% else %}
+            Profile
+          {% endif %}
+        </a>
+
+        
+
       {% else %}
         <a href="{% url 'login' %}">Log in</a>
         <a href="{% url 'signup' %}">Sign up</a>
