@@ -13,32 +13,100 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
 
 
 /*profile page style rules*/
-.profile-page {
-  max-width: 600px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.profile-container {
-  margin-bottom: 24px;
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
 }
 
 .profile-photo-placeholder {
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   background: #ddd;
-  margin: 0 auto 12px;
+  flex-shrink: 0;
 }
 
-.section-container {
-  text-align: left;
-  background: #f5f5f5;
+.profile-info h1 {
+  margin: 0 0 8px;
+}
+
+.bio {
+  margin: 0 0 8px;
+  color: #444;
+}
+
+.links {
+  color: #888;
+}
+
+.links a {
+  color: #888;
+  margin-right: 12px;
+}
+
+.links a:last-child {
+  margin-right: 0;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #333;
+  margin: 16px 0 24px;
+}
+
+.section {
+  margin-bottom: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.section-icons a {
+  margin-left: 12px;
+  text-decoration: none;
+  color: #333;
+}
+
+.entry-card {
+  background: #e8e8e8;
   border-radius: 8px;
   padding: 16px;
-  margin-bottom: 16px;
+}
+
+.skills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-pill {
+  background: #e0e0e0;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 0.9rem;
 }
 
 .empty {
   color: #888;
+}
+
+.profile-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.nav-pfp {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
 }
