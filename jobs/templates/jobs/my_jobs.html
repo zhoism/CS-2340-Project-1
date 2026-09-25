@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{# A recruiter's own postings. jobs comes from the my_jobs view. #}
+{% block title %}My postings{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>My postings</h1>
+  <a href="{% url 'jobs:create' %}">+ Post a new job</a>
+</div>
+
+{% for job in jobs %}
+  <div class="entry-card">
+    <h2><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h2>
+    <p>{{ job.company }} · {{ job.location }} · {{ job.get_remote_type_display }}</p>
+    <p>
+      {{ job.get_status_display }} · posted {{ job.created_at|date:"M j, Y" }}
+      · <a href="{% url 'jobs:edit' job.pk %}">Edit</a>
+    </p>
+  </div>
+{% empty %}
+  <p class="empty">You haven't posted any jobs yet.</p>
+{% endfor %}
+{% endblock %}

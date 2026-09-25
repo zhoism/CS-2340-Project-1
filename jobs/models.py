@@ -98,3 +98,8 @@ class Job(models.Model):
         if self.salary_max is None:
             return None
         return self.salary_max * self._ANNUAL_MULTIPLIER[self.salary_period]
+
+    @property
+    def skill_list(self):
+        """Skills split into a list for display as pills, same as JobSeekerProfile."""
+        return [s.strip() for s in self.skills.split(",") if s.strip()]
