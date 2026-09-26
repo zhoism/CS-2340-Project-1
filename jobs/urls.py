@@ -14,4 +14,9 @@ urlpatterns = [
     path("<int:pk>/", views.job_detail, name="detail"),
     # /jobs/5/edit/ edit job, if you've posted, by id
     path("<int:pk>/edit/", views.job_edit, name="edit"),
+    # /jobs/moderate/ lists every job for administrators (story 22)
+    path("moderate/", views.moderate_jobs, name="moderate"),
+    # POST-only: hide or un-hide a job
+    path("<int:pk>/remove/", views.job_remove, name="remove"),
+    path("<int:pk>/restore/", views.job_restore, name="restore"),
 ]

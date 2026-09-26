@@ -22,6 +22,9 @@
         <!--recruiters get a link to their own job postings-->
         {% if user.is_recruiter %}<a href="{% url 'jobs:mine' %}">My postings</a>{% endif %}
 
+        <!--administrators get a link to job moderation-->
+        {% if user.is_admin_role or user.is_superuser %}<a href="{% url 'jobs:moderate' %}">Moderate</a>{% endif %}
+
         <!--link to profile, shows pfp if there is one-->
         <a href="{% url 'profiles:view' %}">
           {% if user.jobseekerprofile.pfp %}
