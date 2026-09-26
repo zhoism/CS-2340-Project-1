@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{# One job, visible to any logged-in user. job comes from the job_detail view. #}
+{% block title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>{{ job.title }}</h1>
+  {% if job.posted_by == user %}
+    <a href="{% url 'jobs:edit' job.pk %}" title="Edit">&#9998; Edit</a>
+  {% endif %}
+</div>
+<p><strong>{{ job.company }}</strong> · {{ job.location }} · {{ job.get_remote_type_display }}</p>
+
+<hr class="divider">
+
+<div class="section">
+  <h2>Pay</h2>
+  {% if job.salary_min or job.salary_max %}
+    <p>${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }} {{ job.get_salary_period_display }}</p>
+  {% else %}
+    <p class="empty">Not listed.</p>
+  {% endif %}
+  <p>Visa sponsorship: {{ job.visa_sponsorship|yesno:"Yes,No" }}</p>
+</div>
+
+<div class="section">
+  <h2>Skills</h2>
+  {% if job.skill_list %}
+    <div class="skills-wrap">
+      {% for skill in job.skill_list %}<span class="skill-pill">{{ skill }}</span>{% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No skills listed.</p>
+  {% endif %}
+</div>
+
+<div class="section">
+  <h2>Description</h2>
+  <div class="entry-card">{{ job.description|linebreaks }}</div>
+</div>
+{% endblock %}

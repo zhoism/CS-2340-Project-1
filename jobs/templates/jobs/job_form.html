@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{# Used for both posting and editing; is_edit comes from the view. #}
+{% block title %}{% if is_edit %}Edit job{% else %}Post a job{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if is_edit %}Edit: {{ job.title }}{% else %}Post a job{% endif %}</h1>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{% if is_edit %}Save changes{% else %}Post job{% endif %}</button>
+  {% if is_edit %}
+    <a href="{% url 'jobs:detail' job.pk %}">Cancel</a>
+  {% else %}
+    <a href="{% url 'jobs:mine' %}">Cancel</a>
+  {% endif %}
+</form>
+{% endblock %}

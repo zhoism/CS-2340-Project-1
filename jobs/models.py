@@ -1,0 +1,105 @@
+from django.conf import settings
+from django.db import models
+
+
+class Job(models.Model):
+    """One job posting, created and owned by a recruiter."""
+
+    ## choices of remote/hybrid/onsite
+    class RemoteType(models.TextChoices):
+        ON_SITE = "on_site", "On-site"
+        REMOTE = "remote", "Remote"
+        HYBRID = "hybrid", "Hybrid"
+    
+    #Salary Choices, whether it is hourly monthly or yearly
+    class SalaryPeriod(models.TextChoices):
+        HOURLY = "hourly", "per hour"
+        MONTHLY = "monthly", "per month"
+        YEARLY = "yearly", "per year"
+
+
+    #Status of job posting
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Active"
+        CLOSED = "closed", "Closed"
+        REMOVED = "removed", "Removed by moderator"
+
+
+    #posted_by is the recruiter that posted it,
+    #
+    posted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,   # Deleting the recruiter cascades, and deletes all jbos
+        related_name="jobs",        # lets you write request.user.jobs.all()
+    )
+
+
+
+    #recruiter filled attributes
+    title = models.CharField(max_length=150)
+    company = models.CharField(max_length=150)
+    description = models.TextField()
+
+    ##skills
+    skills = models.TextField(
+        blank=True,
+        help_text="Comma-separated, for example 'Python, Java, SQL'",
+    )
+
+
+    location = models.CharField(max_length=150)
+
+    ## remote type chooses from the choices above
+    remote_type = models.CharField(
+        max_length=10, choices=RemoteType.choices, default=RemoteType.ON_SITE
+    )
+
+    ## salary range, min and max
+    salary_min = models.PositiveIntegerField(null=True, blank=True)
+    salary_max = models.PositiveIntegerField(null=True, blank=True)
+    salary_period = models.CharField(
+        max_length=10, choices=SalaryPeriod.choices, default=SalaryPeriod.YEARLY
+    )
+
+    ##visa sponsor is defaulted to false
+    visa_sponsorship = models.BooleanField(default=False)
+
+
+    #choosing status from menu of choices
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.ACTIVE
+    )
+    created_at = models.DateTimeField(auto_now_add=True)   # auto added date on create
+    updated_at = models.DateTimeField(auto_now=True)       # every save updates automatically
+
+    class Meta:
+        ordering = ["-created_at"]   #Default order is newest
+
+    def __str__(self):
+        return f"{self.title} at {self.company}" # return as string
+
+    # derived values
+
+    _ANNUAL_MULTIPLIER = {
+        SalaryPeriod.HOURLY: 2080,   # 40 h/week * 52 weeks
+        SalaryPeriod.MONTHLY: 12,
+        SalaryPeriod.YEARLY: 1,
+    }
+
+    @property 
+    def annual_salary_min(self):
+        """Salary_min is converted into yearly number, so it's comparable. """
+        if self.salary_min is None:
+            return None
+        return self.salary_min * self._ANNUAL_MULTIPLIER[self.salary_period]
+
+    @property
+    def annual_salary_max(self):
+        if self.salary_max is None:
+            return None
+        return self.salary_max * self._ANNUAL_MULTIPLIER[self.salary_period]
+
+    @property
+    def skill_list(self):
+        """Skills split into a list for display as pills, same as JobSeekerProfile."""
+        return [s.strip() for s in self.skills.split(",") if s.strip()]
