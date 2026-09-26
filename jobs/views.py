@@ -1,6 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from .forms import JobForm
 from .models import Job
@@ -9,6 +12,37 @@ from .models import Job
 def recruiter_required(view):
     """Only logged-in recruiters can see this; everyone else redirected to login."""
     return login_required(user_passes_test(lambda u: u.is_recruiter)(view))
+
+
+## admins moderate jobs. superusers can too, so the site owner is never locked out
+def is_moderator(user):
+    if not user.is_authenticated:
+        return False
+    if user.is_admin_role:
+        return True
+    if user.is_superuser:
+        return True
+    return False
+
+
+## same idea as recruiter_required, but for moderators
+def moderator_required(view):
+    return login_required(user_passes_test(is_moderator)(view))
+
+
+## after a button click, go back to the page the button was on
+## only follow it if it points to our own site, otherwise go to the fallback page
+def back_to(request, fallback):
+    next_page = request.POST.get("next")
+    if not next_page:
+        return redirect(fallback)
+
+    our_site = request.get_host()
+    is_safe = url_has_allowed_host_and_scheme(next_page, allowed_hosts={our_site})
+    if not is_safe:
+        return redirect(fallback)
+
+    return redirect(next_page)
 
 
 @recruiter_required
@@ -42,5 +76,61 @@ def job_edit(request, pk):
 
 @login_required
 def job_detail(request, pk): #gets job detail by job id
-    job = get_object_or_404(Job, pk=pk) 
-    return render(request, "jobs/job_detail.html", {"job": job})
+    job = get_object_or_404(Job, pk=pk)
+
+    ## removed jobs are hidden, except from the recruiter who posted it and moderators
+    if job.status == Job.Status.REMOVED:
+        is_owner = job.posted_by == request.user
+        if not is_owner and not is_moderator(request.user):
+            raise Http404
+
+    context = {
+        "job": job,
+        "can_moderate": is_moderator(request.user),  ## shows the remove/restore buttons
+    }
+    return render(request, "jobs/job_detail.html", context)
+
+
+# ---------- story 22: moderation ----------
+
+## lists every job on the site for admins
+## ?status=removed (or active, closed) in the url shows only that status
+@moderator_required
+def moderate_jobs(request):
+    jobs = Job.objects.all()
+
+    status = request.GET.get("status")
+    if status in Job.Status.values:
+        jobs = jobs.filter(status=status)
+
+    context = {
+        "jobs": jobs,
+        "status": status,
+        "statuses": Job.Status.choices,
+    }
+    return render(request, "jobs/moderate.html", context)
+
+
+## hides a job. the row is kept (not deleted) so it can be restored
+## require_POST: only a button click can do this, not just visiting the url
+@moderator_required
+@require_POST
+def job_remove(request, pk):
+    job = get_object_or_404(Job, pk=pk)
+    job.status = Job.Status.REMOVED
+    job.save()
+
+    messages.success(request, f'Removed "{job.title}".')
+    return back_to(request, "jobs:moderate")
+
+
+## undoes a remove, the job goes back to active
+@moderator_required
+@require_POST
+def job_restore(request, pk):
+    job = get_object_or_404(Job, pk=pk)
+    job.status = Job.Status.ACTIVE
+    job.save()
+
+    messages.success(request, f'Restored "{job.title}".')
+    return back_to(request, "jobs:moderate")

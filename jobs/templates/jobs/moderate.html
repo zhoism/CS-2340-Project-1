@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{# Story 22: administrators see every job and can remove or restore it. #}
+{% block title %}Moderate jobs{% endblock %}
+
+{% block content %}
+<h1>Moderate job posts</h1>
+
+<!--filter by status; ?status=... in the url is read by the moderate_jobs view-->
+<p>
+  Show:
+  <a href="{% url 'jobs:moderate' %}">All</a>
+  {% for value, label in statuses %}
+    · <a href="?status={{ value }}">{{ label }}</a>
+  {% endfor %}
+</p>
+{% if status %}<p>Showing: {{ status }}</p>{% endif %}
+
+{% for job in jobs %}
+  <div class="entry-card">
+    <h2><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h2>
+    <p>{{ job.company }} · posted by {{ job.posted_by.username }} on {{ job.created_at|date:"M j, Y" }}</p>
+    <p>Status: <strong>{{ job.get_status_display }}</strong></p>
+
+    {% if job.status == "removed" %}
+      <form method="post" action="{% url 'jobs:restore' job.pk %}" class="inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit">Restore</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'jobs:remove' job.pk %}" class="inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit">Remove</button>
+      </form>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="empty">No jobs{% if status %} with this status{% endif %}.</p>
+{% endfor %}
+{% endblock %}
