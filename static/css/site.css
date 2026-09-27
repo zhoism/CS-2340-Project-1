@@ -291,14 +291,6 @@ button {
   padding: 16px 18px;
 }
 
-.application-row-thumb {
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
-  background: #ddd;
-  flex-shrink: 0;
-}
-
 .application-row-main {
   flex: 1;
   min-width: 0;
