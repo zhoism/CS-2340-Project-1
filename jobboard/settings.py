@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'accounts',
     'profiles',
     'jobs',
+    'applications',
 ]
 
 ## currently added accounts

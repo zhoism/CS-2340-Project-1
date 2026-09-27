@@ -15,6 +15,7 @@
     <p>
       {{ job.get_status_display }} · posted {{ job.created_at|date:"M j, Y" }}
       · <a href="{% url 'jobs:edit' job.pk %}">Edit</a>
+      · <a href="{% url 'applications:applicants' job.pk %}">View Applicants</a>
     </p>
   </div>
 {% empty %}

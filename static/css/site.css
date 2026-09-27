@@ -13,6 +13,19 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
 
 
 /*profile page style rules*/
+
+
+.profile-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.edit-profile-icon {
+  text-decoration: none;
+  color: #333;
+  font-size: 1.2rem;
+  margin-left: 600px;
+}
 .profile-header {
   display: flex;
   align-items: center;
@@ -29,8 +42,9 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
 }
 
 .profile-info h1 {
-  margin: 0 0 8px;
+  margin: 0 0 8px;  
 }
+
 
 .bio {
   margin: 0 0 8px;
@@ -77,6 +91,7 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
   background: #e8e8e8;
   border-radius: 8px;
   padding: 16px;
+  margin-bottom: 15px;
 }
 
 .skills-wrap {
@@ -109,4 +124,152 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
   height: 32px;
   border-radius: 50%;
   object-fit: cover;
+}
+
+
+.nav-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.nav-avatar-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+}
+
+.nav-dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 40px;
+  background: var(--surface-2, white);
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  min-width: 140px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  flex-direction: column;
+  z-index: 100;
+}
+
+.nav-dropdown-menu.open {
+  display: flex;
+}
+
+.nav-dropdown-menu a,
+.nav-dropdown-logout {
+  padding: 10px 16px;
+  text-align: left;
+  background: none;
+  border: none;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.nav-dropdown-menu a:hover,
+.nav-dropdown-logout:hover {
+  background: #f5f5f5;
+}
+
+/*login and sign up*/
+* {
+  box-sizing: border-box;
+}
+.login{
+  max-width: 400px;
+  margin: 0 auto;
+  border-radius: 5%;
+  background-color: #E2E2E2;
+  padding: 50px 50px;
+  align-items: center;
+}
+
+.form-group {
+  display: block;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  background-color: #a7a4a4;
+  border: none;
+  border-radius: 8px;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  background-color: #bababa;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 8px;
+  
+}
+
+.entry-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.entry-subtitle {
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.entry-dates {
+  color: #888;
+  font-size: 0.9rem;
+  margin: 4px 0;
+}
+
+
+.btn-success {
+    background-color: #4d856b;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-success:hover {
+    background-color: #157347;
+}
+.btn-primary {
+    background-color: #9ea7ae;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #5a6268;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background-color: #bb2d3b;
 }
