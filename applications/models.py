@@ -5,9 +5,10 @@ from django.conf import settings
 class Application(models.Model):
     class Status(models.TextChoices):
         APPLIED = "applied", "Applied"
-        INREVIEW = "in review", "In Review"
-        REJECTED = "rejected", "Rejected"
-        ACCEPTED = "accepted", "Accepted"
+        REVIEW = "review", "Review"
+        INTERVIEW = "interview", "Interview"
+        OFFER = "offer", "Offer"
+        CLOSED = "closed", "Closed"
 
     applicant = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -42,5 +43,5 @@ class Application(models.Model):
         constraints = [models.UniqueConstraint(fields=["applicant", "job"], name="unique_application_per_job")]
 
     def __str__(self):
-        return str(self.applicant) + " - " + self.job
+        return str(self.applicant) + " - " + str(self.job)
 

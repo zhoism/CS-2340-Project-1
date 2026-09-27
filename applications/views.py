@@ -53,3 +53,29 @@ def applicants(request, job_id):
         "applications/applicants.html",
         {"job": job, "applications": applications}
     )
+
+@login_required
+def my_applications(request):
+    applications = Application.objects.filter(applicant=request.user).select_related("job")
+
+    return render(
+        request,
+        "applications/my_applications.html",
+        {"applications": applications}
+    )
+
+@login_required
+def update_status(request, id):
+    application = get_object_or_404(Application, id=id)
+
+    if application.job.posted_by != request.user:
+        return redirect("jobs:detail", pk=application.job.id)
+
+    if request.method == "POST":
+        new_status = request.POST.get("status")
+        
+        if new_status in Application.Status.values:
+            application.status = new_status
+            application.save()
+            
+    return redirect("applications:applicants", job_id=application.job.id)
