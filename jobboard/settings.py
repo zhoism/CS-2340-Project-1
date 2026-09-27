@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure--%q*lho(jnu+9+n7=@t^nt$ovp&-6dyxyqx_-t*ptp__(u-x0=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.pythonanywhere.com']
 
 
 # Application definition
@@ -126,6 +126,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # collectstatic copies everything here for PythonAnywhere
 
 
 # Email
