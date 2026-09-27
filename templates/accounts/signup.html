@@ -1,11 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Sign up · Job Board{% endblock %}
 {% block content %}
-  <h1>Create your account</h1>
+<div class = "login">
+  <h1>Sign Up</h1>
+  <p>Already have an account? <a href="{%url 'login'%}">Log In</a></p>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Sign up</button>
+
+  {% if form.non_field_errors %}
+    <div class="form-errors">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <div class = "form-group">
+    <label>Username</label>
+    <input type="text" name="username">
+  </div>
+  <div class = "form-group">
+    <label>email</label>
+    <input type="email" name="email">
+  </div>
+  <div class = "form-group">
+    <label>Password</label>
+    <input type="password" name="password1">
+  </div>
+  <div class = "form-group">
+    <label>Confirm Password</label>
+    <input type="password" name="password2">
+  </div>
+
+  <div class = "form-group">
+    <label>Choose Role</label>
+      <select name = "role" id="id_role">
+        <option value="job_seeker">Job Seeker</option>
+        <option value="recruiter">Recruiter</option>
+      </select>
+        
+  </div>
+
+  <button type = "submit">Sign Up</button>
   </form>
-  <p>Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+</div>
+
+
 {% endblock %}
