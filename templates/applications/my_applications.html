@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My Applications{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h1>My Applications</h1>
+</div>
+
+{% for application in applications %}
+    <div class="entry-card">
+        <h2><a href="{% url 'jobs:detail' application.job.id %}">
+            {{ application.job.title }}
+        </a>
+        </h2>
+
+        <p><strong> Company:</strong> {{ application.job.company }}</p>
+        <p><strong> Status:</strong> {{ application.get_status_display }}</p>
+        <p><strong> Applied:</strong> {{ application.created_at|date:"M j, Y" }}</p>
+    </div>
+{% empty %}
+  <p class="empty">You haven't applied to any jobs yet.</p>
+{% endfor %}
+{% endblock %}
