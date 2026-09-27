@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Application for {{ job.title }}</h1>
+<h2>{{ job.company }}</h2>
+<p>{{ job.location }}</p>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div>
+        <label for="resume">Resume:</label>
+        <input
+            type="file"
+            id="resume"
+            name="resume"
+            accept=".pdf,.doc,.docx"
+        >
+    </div>
+    <div>
+        <label for="additional_info">Additional Info:</label>
+        <textarea
+            id="additional_info"
+            name="additional_info"
+            rows="8"
+            placeholder="Add a cover letter, tailored note, or anything else you want to share."
+        ></textarea>
+    </div>
+
+    <button type="submit">Submit</button>
+</form>
+{% endblock %}

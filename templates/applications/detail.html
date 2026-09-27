@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="profile-header">
+  {% if application.applicant.jobseekerprofile.profile_picture %}
+  <img src="{{ application.applicant.jobseekerprofile.profile_picture.url }}" class="profile-photo" alt="Profile photo">
+  {% else %}
+    <img src="{%static 'images/default-pfp.jpg'%}" class="profile-photo" alt="Default">
+  {% endif %}
+
+  <div class="profile-info">
+    <div class="profile-name-row">
+      <h1>{{ application.applicant.jobseekerprofile.user.get_full_name|default:application.applicant.username }}</h1>
+    </div>
+    {% if application.applicant.jobseekerprofile.headline %}<p class="headline">{{ application.applicant.jobseekerprofile.headline }}</p>{% endif %}
+    {% if application.applicant.jobseekerprofile.github_url or application.applicant.jobseekerprofile.linkedin_url or application.applicant.jobseekerprofile.portfolio_url %}
+    <p class="links">
+      🔗
+      {% if application.applicant.jobseekerprofile.portfolio_url %}<a href="{{ application.applicant.jobseekerprofile.portfolio_url }}">Personal Site</a>{% endif %}
+      {% if application.applicant.jobseekerprofile.github_url %}<a href="{{ application.applicant.jobseekerprofile.github_url }}">GitHub</a>{% endif %}
+      {% if application.applicant.jobseekerprofile.linkedin_url %}<a href="{{ application.applicant.jobseekerprofile.linkedin_url }}">LinkedIn</a>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+
+</div>
+
+<hr class="divider">
+<div class="section">
+    <div class="section-header">
+        <h2>Application</h2>
+    </div>
+
+    <p><strong>Position:</strong> {{ application.job.title }}</p>
+    <p><strong>Company:</strong> {{ application.job.company }}</p>
+    <p><strong>Email:</strong> {{ application.applicant.email }}</p>
+    <p><strong>Status:</strong> {{ application.get_status_display }}</p>
+
+    {% if application.additional_info %}
+        <h3>Additional Information</h3>
+        <div class="entry-card">
+            {{ application.additional_info|linebreaks }}
+        </div>
+    {% endif %}
+
+    {% if application.resume %}
+        <p>
+            <a href="{{ application.resume.url }}" target="_blank">
+                View Resume
+            </a>
+        </p>
+    {% else %}
+        <p class="empty">No resume uploaded.</p>
+    {% endif %}
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <h2>Biography</h2>
+  </div>
+  {% if application.applicant.jobseekerprofile.biography %}
+    <div class="entry-card">{{ application.applicant.jobseekerprofile.biography|linebreaks }}</div>
+  {% else %}
+    <p class="empty">No biography added yet.</p>
+  {% endif %}
+</div>
+
+
+
+<div class="section">
+  <div class="section-header">
+    <h2>Experience</h2>
+  </div>
+  {% if application.applicant.jobseekerprofile.work_entries.all %}
+    {% for entry in application.applicant.jobseekerprofile.work_entries.all %}
+      <div class="entry-card">
+        <div class="entry-title-row">
+          <strong>{{ entry.workplace_name }}</strong>
+          {% if entry.title %}<span class="entry-subtitle">{{ entry.title }}</span>{% endif %}
+        </div>
+        {% if entry.start_date or entry.end_date %}
+          <p class="entry-dates">{{ entry.start_date|default:"?" }} – {{ entry.end_date|default:"present" }}</p>
+        {% endif %}
+        {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty">No work experience added yet.</p>
+  {% endif %}
+</div>
+
+
+
+<div class="section">
+  <div class="section-header">
+    <h2>Education</h2>
+  </div>
+  {% if application.applicant.jobseekerprofile.education_entries.all %}
+    {% for entry in application.applicant.jobseekerprofile.education_entries.all %}
+      <div class="entry-card">
+        <div class="entry-title-row">
+          <strong>{{ entry.school_name }}</strong>
+          {% if entry.major %}<span class="entry-subtitle">{{ entry.major }}</span>{% endif %}
+        </div>
+        {% if entry.start_date or entry.end_date %}
+          <p class="entry-dates">{{ entry.start_date|default:"?" }} – {{ entry.end_date|default:"present" }}</p>
+        {% endif %}
+        {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty">No education added yet.</p>
+  {% endif %}
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <h2>Skills</h2>
+  </div>
+  {% if application.applicant.jobseekerprofile.skill_list %}
+    <div class="skills-wrap">
+      {% for skill in application.applicant.jobseekerprofile.skill_list %}
+        <span class="skill-pill">{{ skill }}</span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No skills added yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
