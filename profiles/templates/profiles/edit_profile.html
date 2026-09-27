@@ -59,4 +59,25 @@
   <button type="submit" class = "btn-success">Add Work Experience</button>
 </form>
 
+<hr class="divider">
+<hr class="divider">
+<h2>Projects</h2>
+{% for entry in project_entries %}
+  <div class="entry-card">
+    <strong>{{ entry.name }}</strong>
+    {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+    {% if entry.link %}<a href="{{ entry.link }}">{{ entry.link }}</a>{% endif %}
+    <a class="btn btn-primary" href="{% url 'profiles:edit_project' id=entry.id %}">Edit</a>
+    <a class="btn btn-danger" href="{% url 'profiles:delete_project' id=entry.id %}">Delete</a>
+  </div>
+{% empty %}
+  <p class="empty">No projects added yet.</p>
+{% endfor %}
+
+<form method="post" action="{% url 'profiles:add_project' %}">
+  {% csrf_token %}
+  {{ project_form.as_p }}
+  <button type="submit" class = "btn-success">Add Project</button>
+</form>
+
 {% endblock %}

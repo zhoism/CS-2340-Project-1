@@ -14,6 +14,7 @@
       <a href="{% url 'profiles:edit' %}" class="edit-profile-icon" title="Edit profile">&#9998;</a>
     </div>
     {% if profile.headline %}<p class="headline">{{ profile.headline }}</p>{% endif %}
+    {% if profile.location %}<p class="location"></p> {{ profile.location }}</p>{% endif %}
     {% if profile.github_url or profile.linkedin_url or profile.portfolio_url %}
     <p class="links">
       🔗
@@ -84,6 +85,21 @@
     {% endfor %}
   {% else %}
     <p class="empty">No education added yet.</p>
+  {% endif %}
+</div>
+
+<div class="section">
+  <div class="section-header"><h2>Projects</h2></div>
+  {% if profile.project_entries.all %}
+    {% for entry in profile.project_entries.all %}
+      <div class="entry-card">
+        <strong>{{ entry.name }}</strong>
+        {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+        {% if entry.link %}<a href="{{ entry.link }}">{{ entry.link }}</a>{% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty">No projects added yet.</p>
   {% endif %}
 </div>
 

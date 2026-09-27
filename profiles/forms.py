@@ -1,5 +1,5 @@
 from django import forms
-from .models import JobSeekerProfile, Education, WorkExperience
+from .models import JobSeekerProfile, Education, WorkExperience, Project
 from accounts.models import User
 
 class NameForm(forms.ModelForm):
@@ -13,7 +13,7 @@ class ProfileForm(forms.ModelForm):
         # model = JobSeekerProfile says which model the form is for.
         #fields = [xyz] lists which model fields to ask the user about. Each one becomes an input box.
         model = JobSeekerProfile
-        fields = ["profile_picture", "headline", "biography", "skills",
+        fields = ["profile_picture", "headline", "location", "biography", "skills",
                   "github_url", "linkedin_url", "portfolio_url"]
         labels = {
             "skills": "Skills (separate with commas)",
@@ -41,3 +41,9 @@ class WorkExperienceForm(forms.ModelForm):
             "start_date": forms.DateInput(attrs={"placeholder": "YYYY-MM-DD"}),
             "end_date": forms.DateInput(attrs={"placeholder": "YYYY-MM-DD"}),
         }
+
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ["name", "description", "link"]

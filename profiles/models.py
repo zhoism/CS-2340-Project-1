@@ -3,6 +3,7 @@ from django.conf import settings
 class JobSeekerProfile(models.Model):
     profile_picture = models.ImageField(upload_to='profile_photos/', blank = True, null = True) # Images will be stored in MEDIA_ROOT/photos/
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    location = models.CharField(max_length=150, blank=True)
     biography = models.TextField(blank = True)
     headline = models.CharField(max_length = 150, blank=True)
     skills = models.TextField(blank=True)
@@ -40,3 +41,10 @@ class WorkExperience(models.Model):
     description = models.TextField(blank=True)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
+
+#projects 
+class Project(models.Model):
+    profile = models.ForeignKey(JobSeekerProfile, on_delete=models.CASCADE, related_name="project_entries")
+    name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    link = models.URLField(blank=True)
