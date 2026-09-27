@@ -14,10 +14,6 @@
       {% if user.is_authenticated %}
         <span class="whoami">{{ user.username }} · {{ user.get_role_display }}</span>
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-        <form method="post" action="{% url 'logout' %}" class="inline">
-          {% csrf_token %}
-          <button type="submit">Log out</button>
-        </form>
 
         <!-- Always visible to everyone (Logged Out, Job Seekers, Recruiters)-->
         <a href="{% url 'jobs:search' %}">
