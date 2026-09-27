@@ -19,4 +19,6 @@ urlpatterns = [
     # POST-only: hide or un-hide a job
     path("<int:pk>/remove/", views.job_remove, name="remove"),
     path("<int:pk>/restore/", views.job_restore, name="restore"),
+    # /jobs/search/: search and filter for jobs
+    path("search/", views.job_search, name="search"),
 ]

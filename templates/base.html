@@ -19,6 +19,8 @@
           <button type="submit">Log out</button>
         </form>
 
+        <a href="{% url 'jobs:search' %}">Search Jobs</a>
+        
         <!--recruiters get a link to their own job postings-->
         {% if user.is_recruiter %}<a href="{% url 'jobs:mine' %}">My postings</a>{% endif %}
 

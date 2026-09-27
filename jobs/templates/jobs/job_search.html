@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Search Jobs · Job Board{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Search Jobs</h1>
+</div>
+
+<div class="entry-card">
+  <form method="get" action="{% url 'jobs:search' %}">
+    {{ form.as_p }}
+    <button type="submit">Search</button>
+    <a href="{% url 'jobs:search' %}">Clear Filters</a>
+  </form>
+</div>
+
+<hr class="divider">
+
+<h2>Results</h2>
+
+{% for job in jobs %}
+  <div class="entry-card">
+    <h2><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h2>
+    <p><strong>{{ job.company }}</strong> · {{ job.location }} · {{ job.get_remote_type_display }}</p>
+
+    {% if job.salary_min or job.salary_max %}
+      <p>Pay: ${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }} {{ job.get_salary_period_display }}</p>
+    {% endif %}
+
+    {% if job.skill_list %}
+      <div class="skills-wrap">
+        {% for skill in job.skill_list %}
+          <span class="skill-pill">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if job.visa_sponsorship %}
+      <p><em>Provides Visa Sponsorship</em></p>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="empty">No jobs match your search criteria.</p>
+{% endfor %}
+
+{% endblock %}

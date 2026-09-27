@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import JobForm
+from .forms import JobForm, JobSearchForm
 from .models import Job
 
 
@@ -134,3 +134,15 @@ def job_restore(request, pk):
 
     messages.success(request, f'Restored "{job.title}".')
     return back_to(request, "jobs:moderate")
+
+# ---------- story 2: job search ----------
+## display and filter active job postings
+@login_required
+def job_search(request):
+    form = JobSearchForm(request.GET or None)
+    jobs = Job.objects.filter(status=Job.Status.ACTIVE)
+
+    if form.is_valid():
+        jobs = form.filter_queryset(jobs)
+
+    return render(request, "jobs/job_search.html", {"form": form, "jobs": jobs})
