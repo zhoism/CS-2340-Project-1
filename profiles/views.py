@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
-from .forms import ProfileForm, EducationForm, WorkExperienceForm, PrivacySettingsForm, NameForm, ProjectForm
+from .forms import ProfileForm, EducationForm, WorkExperienceForm, PrivacySettingsForm, NameForm, ProjectForm, CandidateSearchForm
 from .models import JobSeekerProfile, Education, WorkExperience, Project
 from django.shortcuts import get_object_or_404
 #takes http request by server than renders the html template, creates a dictionary for that profile
@@ -165,3 +166,21 @@ def settings(request):
     else:
         form = PrivacySettingsForm(instance=profile)
     return render(request, "profiles/settings.html", {"form": form})
+
+@login_required
+def candidate_search(request):
+    # Restrict candidate search access to recruiters
+    if not getattr(request.user, 'is_recruiter', False):
+        raise PermissionDenied("Only recruiters can access candidate search.")
+
+    form = CandidateSearchForm(request.GET or None)
+    candidates = JobSeekerProfile.objects.all()
+
+    if form.is_valid():
+        candidates = form.filter_queryset(candidates)
+
+    context = {
+        'form': form,
+        'candidates': candidates,
+    }
+    return render(request, 'profiles/candidates.html', context)

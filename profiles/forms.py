@@ -47,3 +47,29 @@ class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = ["name", "description", "link"]
+
+
+class CandidateSearchForm(forms.Form):
+    skills = forms.CharField(required=False, label="Skills")
+    location = forms.CharField(required=False, label="Location")
+    projects = forms.CharField(required=False, label="Projects")
+
+    def filter_queryset(self, queryset):
+        if not self.is_valid():
+            return queryset
+
+        skills = self.cleaned_data.get("skills")
+        location = self.cleaned_data.get("location")
+        projects = self.cleaned_data.get("projects")
+
+        if skills:
+            queryset = queryset.filter(skills__icontains=skills)
+
+        if location:
+            queryset = queryset.filter(location__icontains=location)
+
+        # Direct relation filter
+        if projects:
+            queryset = queryset.filter(project_entries__name__icontains=projects)
+
+        return queryset.distinct()
