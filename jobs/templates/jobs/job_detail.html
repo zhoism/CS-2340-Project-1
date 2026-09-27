@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{# One job, visible to any logged-in user. job comes from the job_detail view. #}
+{% block title %}{{ job.title }}{% if can_moderate %}
+<div class="section">
+  <h2>Moderation</h2>
+  {% if job.status == "removed" %}
+    <form method="post" action="{% url 'jobs:restore' job.pk %}" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit">Restore this job</button>
+    </form>
+  {% else %}
+    <form method="post" action="{% url 'jobs:remove' job.pk %}" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit">Remove this job</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>{{ job.title }}</h1>
+  {% if job.posted_by == user %}
+    <a href="{% url 'jobs:edit' job.pk %}" title="Edit">&#9998; Edit</a>
+  {% endif %}
+</div>
+{% if job.status == "removed" %}
+  <p class="messages"><strong>This posting was removed by a moderator and is hidden from job seekers.</strong></p>
+{% endif %}
+<p><strong>{{ job.company }}</strong> · {{ job.location }} · {{ job.get_remote_type_display }}</p>
+
+<hr class="divider">
+
+<div class="section">
+  <h2>Pay</h2>
+  {% if job.salary_min or job.salary_max %}
+    <p>${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }} {{ job.get_salary_period_display }}</p>
+  {% else %}
+    <p class="empty">Not listed.</p>
+  {% endif %}
+  <p>Visa sponsorship: {{ job.visa_sponsorship|yesno:"Yes,No" }}</p>
+</div>
+
+<div class="section">
+  <h2>Skills</h2>
+  {% if job.skill_list %}
+    <div class="skills-wrap">
+      {% for skill in job.skill_list %}<span class="skill-pill">{{ skill }}</span>{% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No skills listed.</p>
+  {% endif %}
+</div>
+
+<div class="section">
+  <h2>Description</h2>
+  <div class="entry-card">{{ job.description|linebreaks }}</div>
+</div>
+{% if can_moderate %}
+<div class="section">
+  <h2>Moderation</h2>
+  {% if job.status == "removed" %}
+    <form method="post" action="{% url 'jobs:restore' job.pk %}" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit">Restore this job</button>
+    </form>
+  {% else %}
+    <form method="post" action="{% url 'jobs:remove' job.pk %}" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit">Remove this job</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,6 @@
+# Django 5.0 on Python 3.12 is a course requirement. Do not upgrade Django or use Python 3.13+.
+# Django 5.0 only supports Python 3.10-3.12. Install with: pip install -r requirements.txt
 asgiref==3.12.1
-Django==6.1.1
+Django==5.0.14
+pillow==12.3.0
 sqlparse==0.6.0
-Pillow
