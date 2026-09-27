@@ -14,13 +14,14 @@
       <h1>{{ application.applicant.jobseekerprofile.user.get_full_name|default:application.applicant.username }}</h1>
     </div>
     {% if application.applicant.jobseekerprofile.headline %}<p class="headline">{{ application.applicant.jobseekerprofile.headline }}</p>{% endif %}
-    {% if application.applicant.jobseekerprofile.github_url or application.applicant.jobseekerprofile.linkedin_url or application.applicant.jobseekerprofile.portfolio_url %}
-    <p class="links">
-      🔗
-      {% if application.applicant.jobseekerprofile.portfolio_url %}<a href="{{ application.applicant.jobseekerprofile.portfolio_url }}">Personal Site</a>{% endif %}
-      {% if application.applicant.jobseekerprofile.github_url %}<a href="{{ application.applicant.jobseekerprofile.github_url }}">GitHub</a>{% endif %}
-      {% if application.applicant.jobseekerprofile.linkedin_url %}<a href="{{ application.applicant.jobseekerprofile.linkedin_url }}">LinkedIn</a>{% endif %}
-    </p>
+    {% if application.applicant.jobseekerprofile.show_links}
+      {% if application.applicant.jobseekerprofile.github_url or application.applicant.jobseekerprofile.linkedin_url or application.applicant.jobseekerprofile.portfolio_url %}
+        <p class="links">
+          🔗
+          {% if application.applicant.jobseekerprofile.portfolio_url %}<a href="{{ application.applicant.jobseekerprofile.portfolio_url }}">Personal Site</a>{% endif %}
+          {% if application.applicant.jobseekerprofile.github_url %}<a href="{{ application.applicant.jobseekerprofile.github_url }}">GitHub</a>{% endif %}
+          {% if application.applicant.jobseekerprofile.linkedin_url %}<a href="{{ application.applicant.jobseekerprofile.linkedin_url }}">LinkedIn</a>{% endif %}
+        </p>
     {% endif %}
   </div>
 
@@ -55,6 +56,7 @@
     {% endif %}
 </div>
 
+{% if application.applicant.jobseekerprofile.show_bio %}
 <div class="section">
   <div class="section-header">
     <h2>Biography</h2>
@@ -65,9 +67,10 @@
     <p class="empty">No biography added yet.</p>
   {% endif %}
 </div>
+{% endif %}
 
 
-
+{% if application.applicant.jobseekerprofile.show_experience %}
 <div class="section">
   <div class="section-header">
     <h2>Experience</h2>
@@ -89,9 +92,10 @@
     <p class="empty">No work experience added yet.</p>
   {% endif %}
 </div>
+{% endif %}
 
 
-
+{% if application.applicant.jobseekerprofile.show_education %}
 <div class="section">
   <div class="section-header">
     <h2>Education</h2>
@@ -113,6 +117,7 @@
     <p class="empty">No education added yet.</p>
   {% endif %}
 </div>
+{% endif %}
 
 <div class="section">
   <div class="section-header">

@@ -38,3 +38,18 @@ def application_detail(request, id):
         "applications/detail.html",
         {"application": application}
     )
+
+@login_required
+def applicants(request, job_id):
+    job = get_object_or_404(Job, id=job_id)
+
+    if job.posted_by != request.user:
+        return redirect("jobs:detail", pk=job.id)
+
+    applications = job.applications.all()
+
+    return render(
+        request,
+        "applications/applicants.html",
+        {"job": job, "applications": applications}
+    )
