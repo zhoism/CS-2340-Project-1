@@ -15,6 +15,10 @@
         <span class="whoami">{{ user.username }} · {{ user.get_role_display }}</span>
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
 
+        {% if user.is_authenticated and user.is_recruiter %}
+          <a href="{% url 'profiles:candidate_search' %}" class="nav-link">Candidates</a>
+        {% endif %}
+
         <!-- Always visible to everyone (Logged Out, Job Seekers, Recruiters)-->
         <a href="{% url 'jobs:search' %}">
           {% if user.is_authenticated and user.is_recruiter %}
