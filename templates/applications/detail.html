@@ -13,7 +13,21 @@
     <div class="profile-name-row">
       <h1>{{ application.applicant.jobseekerprofile.user.get_full_name|default:application.applicant.username }}</h1>
     </div>
-    {% if application.applicant.jobseekerprofile.headline %}<p class="headline">{{ application.applicant.jobseekerprofile.headline }}</p>{% endif %}
+
+    <!--Privacy control-->
+    {% if application.applicant.jobseekerprofile.show_headline %}
+      {% if application.applicant.jobseekerprofile.headline %}
+        <p class="headline">{{ application.applicant.jobseekerprofile.headline }}</p>
+      {% endif %}
+    {% endif %}
+    {% if application.applicant.jobseekerprofile.show_location %}
+      {% if application.applicant.jobseekerprofile.location %}
+        <p class="location">
+          {{ application.applicant.jobseekerprofile.location }}
+        </p>
+      {% endif %}
+    {% endif %}
+    
     {% if application.applicant.jobseekerprofile.show_links}
       {% if application.applicant.jobseekerprofile.github_url or application.applicant.jobseekerprofile.linkedin_url or application.applicant.jobseekerprofile.portfolio_url %}
         <p class="links">

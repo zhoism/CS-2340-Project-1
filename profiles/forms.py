@@ -22,8 +22,19 @@ class ProfileForm(forms.ModelForm):
 class PrivacySettingsForm(forms.ModelForm):
     class Meta:
         model = JobSeekerProfile
-        fields = ["show_bio", "show_education", "show_experience", "show_links"]
+        fields = [ "show_location", "show_headline","show_skills","show_bio","show_education","show_experience","show_projects","show_links"]
 
+        labels = {
+            "show_location": "Show location to recruiters",
+            "show_headline": "Show headline to recruiters",
+            "show_skills": "Show skills to recruiters",
+            "show_bio": "Show biography to recruiters",
+            "show_education": "Show education to recruiters",
+            "show_experience": "Show work experience to recruiters",
+            "show_projects": "Show projects to recruiters",
+            "show_links": "Show links to recruiters",
+        }
+        
 class EducationForm(forms.ModelForm):
     class Meta:
         model = Education
