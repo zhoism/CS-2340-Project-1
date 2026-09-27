@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login">
+  <h1>Privacy Settings</h1>
+  <p>Choose what recruiters can see on your profile.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Settings</button>
+  </form>
+  <a href="{% url 'profiles:view' %}">Back to profile</a>
+</div>
+{% endblock %}

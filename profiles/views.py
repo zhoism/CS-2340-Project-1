@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-from .forms import ProfileForm, EducationForm, WorkExperienceForm
+from .forms import ProfileForm, EducationForm, WorkExperienceForm, PrivacySettingsForm, NameForm
 from .models import JobSeekerProfile, Education, WorkExperience
 from django.shortcuts import get_object_or_404
 #takes http request by server than renders the html template, creates a dictionary for that profile
@@ -17,15 +17,19 @@ def edit_profile(request):
     profile, created = JobSeekerProfile.objects.get_or_create(user=request.user)
 
     if request.method == "POST":
+        name_form = NameForm(request.POST, instance=request.user)
         form = ProfileForm(request.POST, request.FILES, instance=profile)
-        if form.is_valid():
+        if form.is_valid() and name_form.is_valid():
+            name_form.save()
             form.save()
             messages.success(request, "Profile saved.")
             return redirect("profiles:view")
     else:
+        name_form = NameForm(instance=request.user)
         form = ProfileForm(instance=profile)
 
     return render(request, "profiles/edit_profile.html", {
+        "name_form": name_form,
         "form": form,
         "education_entries": profile.education_entries.all(),
         "work_entries": profile.work_entries.all(),
@@ -44,7 +48,7 @@ def add_education(request):
             entry = form.save(commit=False)
             entry.profile = profile
             entry.save()
-            return redirect("profiles:view")
+            return redirect("profiles:edit")
     else:
         form = EducationForm()
     return render(request, "profiles/edit_profile.html", {
@@ -64,7 +68,7 @@ def add_experience(request):
             entry = form.save(commit=False)
             entry.profile = profile
             entry.save()
-            return redirect("profiles:view")
+            return redirect("profiles:edit")
     else:
         form = WorkExperienceForm()
     return render(request, "profiles/edit_profile.html", {
@@ -112,3 +116,18 @@ def edit_experience(request, id):
     else:
         form = WorkExperienceForm(instance=experience)
     return render(request, "profiles/edit_education.html", {"form": form})
+
+
+#privacy 
+@login_required
+def settings(request):
+    profile, created = JobSeekerProfile.objects.get_or_create(user=request.user)
+    if request.method == "POST":
+        form = PrivacySettingsForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Settings saved.")
+            return redirect("profiles:settings")
+    else:
+        form = PrivacySettingsForm(instance=profile)
+    return render(request, "profiles/settings.html", {"form": form})

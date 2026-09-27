@@ -1,5 +1,11 @@
 from django import forms
 from .models import JobSeekerProfile, Education, WorkExperience
+from accounts.models import User
+
+class NameForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name"]
 
 class ProfileForm(forms.ModelForm):
     class Meta:
@@ -8,11 +14,16 @@ class ProfileForm(forms.ModelForm):
         #fields = [xyz] lists which model fields to ask the user about. Each one becomes an input box.
         model = JobSeekerProfile
         fields = ["profile_picture", "headline", "biography", "skills",
-                  "github_url", "linkedin_url", "portfolio_url", "show_bio", "show_education",
-                    "show_experience", "show_links"]
+                  "github_url", "linkedin_url", "portfolio_url"]
         labels = {
             "skills": "Skills (separate with commas)",
         }
+
+class PrivacySettingsForm(forms.ModelForm):
+    class Meta:
+        model = JobSeekerProfile
+        fields = ["show_bio", "show_education", "show_experience", "show_links"]
+
 class EducationForm(forms.ModelForm):
     class Meta:
         model = Education
