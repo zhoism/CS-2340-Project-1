@@ -11,6 +11,10 @@ def apply(request, job_id):
     if not request.user.is_job_seeker:
         return redirect("jobs:detail", pk=job.id)
 
+    if Application.objects.filter(applicant=request.user, job=job).exists():
+            messages.info(request, "You've already applied to this job.")
+            return redirect("jobs:detail", pk=job.id)
+
     if request.method == "POST":
         resume = request.FILES.get("resume")
         additional_info = request.POST.get("additional_info", "")
@@ -21,6 +25,7 @@ def apply(request, job_id):
             resume=resume,
             additional_info=additional_info,
         )
+        messages.success(request, "Application submitted.")
         return redirect("jobs:detail", pk=job.id)
 
     return render(request, "applications/apply.html", {"job": job})
@@ -48,10 +53,16 @@ def applicants(request, job_id):
 
     applications = job.applications.all()
 
+    columns = [
+    {"key": key, "label": label,
+     "apps": [a for a in applications if a.status == key]}
+    for key, label in Application.Status.choices
+    ]
+    
     return render(
         request,
         "applications/applicants.html",
-        {"job": job, "applications": applications}
+        {"job": job, "applications": applications, "columns": columns}
     )
 
 @login_required
