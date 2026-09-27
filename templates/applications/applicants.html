@@ -1,22 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Applicants for {{ job.title }}{% endblock %}
 {% block content %}
-<div class="section">
-  <h2>Applicants for {{ job.title }}</h2>
 
-    {% for application in applications %}
-    <div class="entry-card">
-        <h3><a href="{% url 'applications:detail' application.id %}">
+<div class="board-toolbar">
+  <h1 style="margin:0;">Applications</h1>
+  <span class="job-pill">{{ job.title }}</span>
+</div>
+
+{% if not applications %}
+  <p class="empty">No applicants yet.</p>
+{% else %}
+<div class="applicants-board">
+  {% for column in columns %}
+    <div class="status-column">
+      <div class="status-column-header">
+        <span>{{ column.label }}</span>
+        <span class="status-count">{{ column.apps|length }}</span>
+      </div>
+
+      {% for application in column.apps %}
+        <div class="applicant-card">
+          <h4><a href="{% url 'applications:detail' application.id %}">
             {{ application.applicant.get_full_name|default:application.applicant.username }}
-        </a></h3>
+          </a></h4>
+          <p class="applicant-card-date">Applied {{ application.created_at|date:"M j, Y" }}</p>
 
-        <p>
-            Status: {{ application.get_status_display }} · Applied on {{ application.created_at|date:"M j, Y" }}
-        </p>
-        <form method="post" action="{% url 'applications:update_status' application.id %}">
+          <form method="post" action="{% url 'applications:update_status' application.id %}" class="status-form">
             {% csrf_token %}
-
-            <label for="status-{{ application.id }}">Status:</label>
             <select name="status" id="status-{{ application.id }}">
                 <option value="applied" {% if application.status == 'applied' %}selected{% endif %}>Applied</option>
                 <option value="review" {% if application.status == 'review' %}selected{% endif %}>Review</option>
@@ -24,11 +34,14 @@
                 <option value="offer" {% if application.status == 'offer' %}selected{% endif %}>Offer</option>
                 <option value="closed" {% if application.status == 'closed' %}selected{% endif %}>Closed</option>
             </select>
-            <button type="submit">Update Status</button>
-        </form>
+            <button type="submit" class="btn-primary">Update Status</button>
+          </form>
+        </div>
+      {% empty %}
+        <p class="status-empty">No applicants in this stage.</p>
+      {% endfor %}
     </div>
-    {% empty %}
-      <p class="empty">No applicants yet.</p>
-    {% endfor %}
+  {% endfor %}
 </div>
+{% endif %}
 {% endblock %}

@@ -2,21 +2,31 @@
 {% block title %}My Applications{% endblock %}
 {% block content %}
 <div class="section-header">
-  <h1>My Applications</h1>
+  <h1>Applications</h1>
 </div>
 
-{% for application in applications %}
-    <div class="entry-card">
-        <h2><a href="{% url 'jobs:detail' application.job.id %}">
-            {{ application.job.title }}
-        </a>
-        </h2>
+{% if applications %}
+<div class="applications-list">
+  {% for application in applications %}
+    <div class="application-row">
+      <div class="application-row-thumb"></div>
 
-        <p><strong> Company:</strong> {{ application.job.company }}</p>
-        <p><strong> Status:</strong> {{ application.get_status_display }}</p>
-        <p><strong> Applied:</strong> {{ application.created_at|date:"M j, Y" }}</p>
+      <div class="application-row-main">
+        <h3><a href="{% url 'jobs:detail' application.job.id %}">{{ application.job.title }}</a></h3>
+        <p class="application-row-company">{{ application.job.company }}</p>
+      </div>
+
+      <div class="application-row-meta">
+        <div>Date Applied<span>{{ application.created_at|date:"M j, Y" }}</span></div>
+      </div>
+
+      <span class="status-badge status-{{ application.status }}">{{ application.get_status_display }}</span>
+
+      <a href="{% url 'jobs:detail' application.job.id %}" class="btn-primary">View Application</a>
     </div>
-{% empty %}
+  {% endfor %}
+</div>
+{% else %}
   <p class="empty">You haven't applied to any jobs yet.</p>
-{% endfor %}
+{% endif %}
 {% endblock %}
