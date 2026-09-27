@@ -1,55 +1,87 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block content %}
 <div class="profile-header">
-  {% if profile.pfp %}
-  <img src="{{ profile.pfp.url }}" class="profile-photo" alt="Profile photo">
+  {% if profile.profile_picture %}
+  <img src="{{ profile.profile_picture.url }}" class="profile-photo" alt="Profile photo">
   {% else %}
-    <div class="profile-photo-placeholder"></div>
+    <img src="{%static 'images/default-pfp.jpg'%}" class="profile-photo" alt="Default">
   {% endif %}
-    <div class="profile-info">
-      
-    <h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1>
-    {% if profile.bio %}<p class="bio">{{ profile.bio }}</p>{% endif %}
 
+  <div class="profile-info">
+    <div class="profile-name-row">
+      <h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+      <a href="{% url 'profiles:edit' %}" class="edit-profile-icon" title="Edit profile">&#9998;</a>
+    </div>
+    {% if profile.headline %}<p class="headline">{{ profile.headline }}</p>{% endif %}
     {% if profile.github_url or profile.linkedin_url or profile.portfolio_url %}
-      <p class="links">
-        &#128279;
-        {% if profile.portfolio_url %}<a href="{{ profile.portfolio_url }}">Personal Site</a>{% endif %}
-        {% if profile.github_url %}<a href="{{ profile.github_url }}">GitHub</a>{% endif %}
-        {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}
-      </p>
+    <p class="links">
+      🔗
+      {% if profile.portfolio_url %}<a href="{{ profile.portfolio_url }}">Personal Site</a>{% endif %}
+      {% if profile.github_url %}<a href="{{ profile.github_url }}">GitHub</a>{% endif %}
+      {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}
+    </p>
     {% endif %}
   </div>
+
 </div>
 
 <hr class="divider">
 
 <div class="section">
   <div class="section-header">
-    <h2>Work Experience</h2>
-    <div class="section-icons">
-      <a href="{% url 'profiles:edit' %}" title="Add">+</a>
-      <a href="{% url 'profiles:edit' %}" title="Edit">&#9998;</a>
-    </div>
+    <h2>Biography</h2>
   </div>
-  {% if profile.experience %}
-    <div class="entry-card">{{ profile.experience|linebreaks }}</div>
+  {% if profile.biography %}
+    <div class="entry-card">{{ profile.biography|linebreaks }}</div>
+  {% else %}
+    <p class="empty">No biography added yet.</p>
+  {% endif %}
+</div>
+
+
+
+<div class="section">
+  <div class="section-header">
+    <h2>Experience</h2>
+  </div>
+  {% if profile.work_entries.all %}
+    {% for entry in profile.work_entries.all %}
+      <div class="entry-card">
+        <div class="entry-title-row">
+          <strong>{{ entry.workplace_name }}</strong>
+          {% if entry.title %}<span class="entry-subtitle">{{ entry.title }}</span>{% endif %}
+        </div>
+        {% if entry.start_date or entry.end_date %}
+          <p class="entry-dates">{{ entry.start_date|default:"?" }} – {{ entry.end_date|default:"present" }}</p>
+        {% endif %}
+        {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+      </div>
+    {% endfor %}
   {% else %}
     <p class="empty">No work experience added yet.</p>
   {% endif %}
 </div>
 
+
+
 <div class="section">
   <div class="section-header">
     <h2>Education</h2>
-    <div class="section-icons">
-      <a href="{% url 'profiles:edit' %}" title="Add">+</a>
-      <a href="{% url 'profiles:edit' %}" title="Edit">&#9998;</a>
-    </div>
   </div>
-  {% if profile.education %}
-    <div class="entry-card">{{ profile.education|linebreaks }}</div>
+  {% if profile.education_entries.all %}
+    {% for entry in profile.education_entries.all %}
+      <div class="entry-card">
+        <div class="entry-title-row">
+          <strong>{{ entry.school_name }}</strong>
+          {% if entry.major %}<span class="entry-subtitle">{{ entry.major }}</span>{% endif %}
+        </div>
+        {% if entry.start_date or entry.end_date %}
+          <p class="entry-dates">{{ entry.start_date|default:"?" }} – {{ entry.end_date|default:"present" }}</p>
+        {% endif %}
+        {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+      </div>
+    {% endfor %}
   {% else %}
     <p class="empty">No education added yet.</p>
   {% endif %}
@@ -58,10 +90,6 @@
 <div class="section">
   <div class="section-header">
     <h2>Skills</h2>
-    <div class="section-icons">
-      <a href="{% url 'profiles:edit' %}" title="Add">+</a>
-      <a href="{% url 'profiles:edit' %}" title="Edit">&#9998;</a>
-    </div>
   </div>
   {% if profile.skill_list %}
     <div class="skills-wrap">

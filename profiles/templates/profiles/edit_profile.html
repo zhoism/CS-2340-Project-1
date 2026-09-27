@@ -7,6 +7,55 @@
   {% csrf_token %}
   {{ form.as_p }}
   <button type="submit">Save profile</button>
-  <a href="{% url 'profiles:view' %}">Cancel</a>
 </form>
+
+<a href="{% url 'profiles:view' %}">Back to profile</a>
+
+<hr class="divider">
+
+
+<h2>Education</h2>
+{% for entry in education_entries %}
+  <div class="entry-card">
+    <strong>{{ entry.school_name }}</strong>
+    {% if entry.major %} — {{ entry.major }}{% endif %}
+    {% if entry.start_year or entry.end_year %}
+      <p>{{ entry.start_year|default:"?" }} – {{ entry.end_year|default:"present" }}</p>
+    {% endif %}
+    <a class="btn btn-primary" href="{% url 'profiles:edit_education' id=entry.id%}">Edit</a>
+    <a class="btn btn-danger" href="{% url 'profiles:delete_education' id=entry.id%}">Delete</a>
+  </div>
+{% empty %}
+  <p class="empty">No education added yet.</p>
+{% endfor %}
+
+<form method="post" action="{% url 'profiles:add_education' %}">
+  {% csrf_token %}
+  {{ education_form.as_p }}
+  <button type="submit">Add Education</button>
+</form>
+
+<hr class="divider">
+
+<h2>Work Experience</h2>
+{% for entry in work_entries %}
+  <div class="entry-card">
+    <strong>{{ entry.workplace_name }}</strong>
+    {% if entry.start_date or entry.end_date %}
+      <p>{{ entry.start_date|default:"?" }} – {{ entry.end_date|default:"present" }}</p>
+    {% endif %}
+    {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+    <a class="btn btn-primary" href="{% url 'profiles:edit_experience' id=entry.id%}">Edit</a>
+    <a class="btn btn-danger" href="{% url 'profiles:delete_experience' id=entry.id%}">Delete</a>
+  </div>
+{% empty %}
+  <p class="empty">No work experience added yet.</p>
+{% endfor %}
+
+<form method="post" action="{% url 'profiles:add_experience' %}">
+  {% csrf_token %}
+  {{ experience_form.as_p }}
+  <button type="submit">Add Work Experience</button>
+</form>
+
 {% endblock %}
