@@ -39,3 +39,45 @@ class JobTests(TestCase):
 
         job.refresh_from_db()
         self.assertEqual(job.status, Job.Status.REMOVED)
+
+    ## a user can filter for jobs
+    def test_job_search_filters_correctly(self):
+        self.client.login(username="rita", password="pw-rita-123")
+        
+        # Create test jobs
+        job1 = Job.objects.create(
+            posted_by=self.recruiter,
+            title="Software Engineer",
+            company="Tech Corp",
+            description="Django developer needed",
+            skills="Python, Django, SQL",
+            location="Atlanta, GA",
+            salary_max=100000,
+            remote_type="remote",
+            visa_sponsorship=True
+        )
+        job2 = Job.objects.create(
+            posted_by=self.recruiter,
+            title="Frontend Developer",
+            company="Design Co",
+            description="React expert",
+            skills="JavaScript, React, CSS",
+            location="New York, NY",
+            salary_max=70000,
+            remote_type="on_site",
+            visa_sponsorship=False
+        )    
+        # Test filtering by title/skill
+        response = self.client.get(reverse("jobs:search"), {"title": "Software"})
+        self.assertIn(job1, response.context["jobs"])
+        self.assertNotIn(job2, response.context["jobs"])
+
+        # Test filtering by minimum salary
+        response = self.client.get(reverse("jobs:search"), {"salary_min": 85000})
+        self.assertIn(job1, response.context["jobs"])
+        self.assertNotIn(job2, response.context["jobs"])
+
+        # Test filtering by visa sponsorship
+        response = self.client.get(reverse("jobs:search"), {"visa_sponsorship": "true"})
+        self.assertIn(job1, response.context["jobs"])
+        self.assertNotIn(job2, response.context["jobs"])
