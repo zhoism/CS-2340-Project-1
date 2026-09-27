@@ -14,7 +14,7 @@
       {% if user.is_authenticated %}
         <span class="whoami">{{ user.username }} · {{ user.get_role_display }}</span>
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-
+        
         <!--PFP icon on navbar should open a dropdown with:link to profile, settings, and logout-->
          <div class="nav-dropdown">
           <button type="button" class="nav-pfp-btn" onclick="document.getElementById('nav-menu').classList.toggle('open')">
@@ -24,6 +24,7 @@
               <img src = "{%static 'images/default-pfp.jpg'%}" class="nav-pfp" alt="Profile photo">
             {% endif %}
           </button>
+           
         <!--recruiters get a link to their own job postings-->
         {% if user.is_recruiter %}<a href="{% url 'jobs:mine' %}">My postings</a>{% endif %}
 
@@ -45,7 +46,7 @@
 
           <div id="nav-menu" class="nav-dropdown-menu">
             <a href="{% url 'profiles:view' %}">Profile</a>
-            <a href="#">Settings</a>
+            <a href="{% url 'profiles:settings' %}">Settings</a>
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}
               <button type="submit" class="nav-dropdown-logout">Log out</button>

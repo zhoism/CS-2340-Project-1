@@ -2,14 +2,14 @@
 
 {% block content %}
 <h1>Edit Profile</h1>
-
-<form method="post" enctype="multipart/form-data">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save profile</button>
-</form>
-
 <a href="{% url 'profiles:view' %}">Back to profile</a>
+
+<form method="post" enctype="multipart/form-data" id="profile-form">
+  {% csrf_token %}
+  {{ name_form.as_p }}
+  {{ form.as_p }}
+  <button type="submit" class = "btn-success">Save profile</button>
+</form>
 
 <hr class="divider">
 
@@ -22,6 +22,7 @@
     {% if entry.start_year or entry.end_year %}
       <p>{{ entry.start_year|default:"?" }} – {{ entry.end_year|default:"present" }}</p>
     {% endif %}
+    {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
     <a class="btn btn-primary" href="{% url 'profiles:edit_education' id=entry.id%}">Edit</a>
     <a class="btn btn-danger" href="{% url 'profiles:delete_education' id=entry.id%}">Delete</a>
   </div>
@@ -32,7 +33,7 @@
 <form method="post" action="{% url 'profiles:add_education' %}">
   {% csrf_token %}
   {{ education_form.as_p }}
-  <button type="submit">Add Education</button>
+  <button type="submit" class = "btn-success">Add Education</button>
 </form>
 
 <hr class="divider">
@@ -55,7 +56,28 @@
 <form method="post" action="{% url 'profiles:add_experience' %}">
   {% csrf_token %}
   {{ experience_form.as_p }}
-  <button type="submit">Add Work Experience</button>
+  <button type="submit" class = "btn-success">Add Work Experience</button>
+</form>
+
+<hr class="divider">
+<hr class="divider">
+<h2>Projects</h2>
+{% for entry in project_entries %}
+  <div class="entry-card">
+    <strong>{{ entry.name }}</strong>
+    {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
+    {% if entry.link %}<a href="{{ entry.link }}">{{ entry.link }}</a>{% endif %}
+    <a class="btn btn-primary" href="{% url 'profiles:edit_project' id=entry.id %}">Edit</a>
+    <a class="btn btn-danger" href="{% url 'profiles:delete_project' id=entry.id %}">Delete</a>
+  </div>
+{% empty %}
+  <p class="empty">No projects added yet.</p>
+{% endfor %}
+
+<form method="post" action="{% url 'profiles:add_project' %}">
+  {% csrf_token %}
+  {{ project_form.as_p }}
+  <button type="submit" class = "btn-success">Add Project</button>
 </form>
 
 {% endblock %}

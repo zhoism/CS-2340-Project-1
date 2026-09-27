@@ -16,6 +16,10 @@ urlpatterns = [
     path('<int:id>/delete_experience/',views.delete_experience, name='delete_experience'),
     path('<int:id>/edit_education/',views.edit_education, name='edit_education'),
     path('<int:id>/edit_experience/',views.edit_experience, name='edit_experience'),
+    path("settings/", views.settings, name="settings"),
+    path("add-project/", views.add_project, name="add_project"),
+    path("project/<int:id>/edit/", views.edit_project, name="edit_project"),
+    path("project/<int:id>/delete/", views.delete_project, name="delete_project"),
 
 
 
