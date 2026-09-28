@@ -36,5 +36,11 @@ class User(AbstractUser):
 
     ## ^^ basic helper methods that return if you are a certain role
 
+    ## superusers are always Administrators, so createsuperuser accounts don't start as job seekers
+    def save(self, *args, **kwargs):
+        if self.is_superuser:
+            self.role = self.Role.ADMIN
+        super().save(*args, **kwargs)
+
     def __str__(self) -> str: ## return string versino
         return f"{self.username} ({self.get_role_display()})"
