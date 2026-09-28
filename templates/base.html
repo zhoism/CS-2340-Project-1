@@ -19,11 +19,9 @@
           <a href="{% url 'profiles:candidate_search' %}" class="nav-link">Candidates</a>
         {% endif %}
 
-        <!-- Always visible to everyone (Logged Out, Job Seekers, Recruiters)-->
+        <!-- Job seekers get a link to search for jobs-->
         <a href="{% url 'jobs:search' %}">
-          {% if user.is_authenticated and user.is_recruiter %}
-            Job Listings
-          {% else %}
+          {% if user.is_authenticated and user.role == 'job_seeker' %}
             Jobs
           {% endif %}
         </a>
