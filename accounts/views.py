@@ -4,6 +4,8 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
+from jobs.models import Job
+from profiles.models import JobSeekerProfile
 
 from .forms import SignUpForm
 from .models import User
@@ -11,6 +13,22 @@ from .models import User
 
 class HomeView(TemplateView):
     template_name = "home.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        if self.request.user.is_authenticated:
+            if self.request.user.is_job_seeker:
+                context["recommended_jobs"] = Job.objects.filter(
+                    status=Job.Status.ACTIVE
+                )[:3]
+
+            elif self.request.user.is_recruiter:
+                context["recommended_candidates"] = JobSeekerProfile.objects.filter(
+                    user__role="job_seeker"
+                ).select_related("user").prefetch_related("education_entries")[:2]
+
+        return context
 
 
 def signup(request):
