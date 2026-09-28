@@ -329,36 +329,6 @@ button {
   margin-top: 2px;
 }
 
-.status-badge {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 5px 12px;
-  border-radius: 999px;
-  white-space: nowrap;
-  background: #e0e0e0;
-  color: #555;
-}
-
-.status-badge.status-review { 
-  background: #dbeafe; 
-  color: #1d4ed8; 
-}
-
-.status-badge.status-interview { 
-  background: #dbeafe; 
-  color: var(--accent); 
-}
-
-.status-badge.status-offer { 
-  background: #dcfce7; 
-  color: #157347; 
-}
-
-.status-badge.status-closed { 
-  background: #fde2e2; 
-  color: #bb2d3b; 
-}
-
 @media (max-width: 700px) {
   .application-row-meta { 
     display: none; 
