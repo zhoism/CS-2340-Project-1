@@ -1,10 +1,15 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required,user_passes_test
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from .forms import ProfileForm, EducationForm, WorkExperienceForm, PrivacySettingsForm, NameForm, ProjectForm, CandidateSearchForm
 from .models import JobSeekerProfile, Education, WorkExperience, Project
 from django.shortcuts import get_object_or_404
+
+def recruiter_required(view):
+    """Only logged-in recruiters can see this; everyone else redirected to login."""
+    return login_required(user_passes_test(lambda u: u.is_recruiter)(view))
+
 #takes http request by server than renders the html template, creates a dictionary for that profile
 @login_required
 def view_profile(request):
@@ -167,14 +172,13 @@ def settings(request):
         form = PrivacySettingsForm(instance=profile)
     return render(request, "profiles/settings.html", {"form": form})
 
+#search for candidates
 @login_required
+@recruiter_required
 def candidate_search(request):
-    # Restrict candidate search access to recruiters
-    if not getattr(request.user, 'is_recruiter', False):
-        raise PermissionDenied("Only recruiters can access candidate search.")
-
     form = CandidateSearchForm(request.GET or None)
-    candidates = JobSeekerProfile.objects.all()
+    # Filter base queryset so only job seekers are retrieved
+    candidates = JobSeekerProfile.objects.filter(user__role="job_seeker")
 
     if form.is_valid():
         candidates = form.filter_queryset(candidates)

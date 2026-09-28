@@ -79,7 +79,6 @@ class CandidateSearchForm(forms.Form):
         if location:
             queryset = queryset.filter(show_location = True, location__icontains=location)
 
-        # Direct relation filter
         if projects:
             queryset = queryset.filter(show_projects=True, project_entries__name__icontains=projects)
 
