@@ -5,7 +5,7 @@
 {% block content %}
 <div class="jobs-header">
   <h1>Job Listings</h1>
-  <a href="{% url 'jobs:create' %}">+ Post a new job</a>
+  <a class="create-job-btn" href="{% url 'jobs:create' %}">+ Create Job</a>
 </div>
 
 {% for job in jobs %}
