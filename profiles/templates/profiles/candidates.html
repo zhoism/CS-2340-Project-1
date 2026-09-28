@@ -7,7 +7,6 @@
 <div class="container">
   <h1>Search Candidates</h1>
 
-  <!-- Filter Form -->
   <form method="get" action="{% url 'profiles:candidate_search' %}" class="candidate-search-form">
     {{ form.as_p }}
     <button type="submit" class="btn btn-primary">Search</button>
@@ -15,62 +14,44 @@
 
   <hr class="divider">
 
-  <!-- Candidate Results Grid -->
   <div class="candidate-cards-grid">
     {% for candidate in candidates %}
       <div class="entry-card">
         <h3>{{ candidate.user.get_full_name|default:candidate.user.username }}</h3>
-        <p><strong>Location:</strong> {{ candidate.location|default:"Not specified" }}</p>
 
-        <!-- Bio Privacy Check -->
-        {% if candidate.show_bio and candidate.biography %}
-          <p><strong>Bio:</strong> {{ candidate.biography }}</p>
+        {% if candidate.show_location %}
+          <p><strong>Location:</strong> {{ candidate.location|default:"Not specified" }}</p>
         {% endif %}
 
-        <!-- Skills (always shown or bound to profile) -->
-        <p><strong>Skills:</strong></p>
-        <div class="skills-wrap">
-          {% for skill in candidate.skill_list %}
-            <span class="skill-pill">{{ skill }}</span>
-          {% empty %}
-            <span>No skills listed</span>
-          {% endfor %}
-        </div>
+        {% if candidate.show_headline %}
+          <p><strong>Headline:</strong> {{ candidate.headline }}</p>
+        {% endif %}
 
-        <!-- Education Privacy Check -->
-        {% if candidate.show_education %}
-          <p><strong>Education:</strong></p>
-          <ul>
-            {% for edu in candidate.education_entries.all %}
-              <li>{{ edu.school_name }}{% if edu.major %} - {{ edu.major }}{% endif %}</li>
+        {% if candidate.show_skills %}
+          <p><strong>Skills:</strong></p>
+          <div class="skills-wrap">
+            {% for skill in candidate.skill_list %}
+              <span class="skill-pill">{{ skill }}</span>
             {% empty %}
-              <li>No education listed</li>
+              <span>No skills listed</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if candidate.show_projects %}
+          <p><strong>Projects:</strong></p>
+          <ul>
+            {% for project in candidate.project_entries.all %}
+              <li>
+                <strong>{{ project.name }}</strong>
+                {% if project.description %} - {{ project.description }}{% endif %}
+                {% if project.link %} (<a href="{{ project.link }}" target="_blank">Link</a>){% endif %}
+              </li>
+            {% empty %}
+              <li>No projects listed</li>
             {% endfor %}
           </ul>
         {% endif %}
-
-        <!-- Experience Privacy Check -->
-        {% if candidate.show_experience %}
-          <p><strong>Work Experience:</strong></p>
-          <ul>
-            {% for work in candidate.work_entries.all %}
-              <li>{{ work.workplace_name }}{% if work.title %} - {{ work.title }}{% endif %}</li>
-            {% empty %}
-              <li>No work experience listed</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-
-        <!-- Links Privacy Check -->
-        {% if candidate.show_links %}
-          <p><strong>Links:</strong></p>
-          <ul>
-            {% if candidate.github_url %}<li><a href="{{ candidate.github_url }}" target="_blank">GitHub</a></li>{% endif %}
-            {% if candidate.linkedin_url %}<li><a href="{{ candidate.linkedin_url }}" target="_blank">LinkedIn</a></li>{% endif %}
-            {% if candidate.portfolio_url %}<li><a href="{{ candidate.portfolio_url }}" target="_blank">Portfolio</a></li>{% endif %}
-          </ul>
-        {% endif %}
-
       </div>
     {% empty %}
       <p class="empty">No candidates found matching your criteria.</p>

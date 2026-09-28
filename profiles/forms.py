@@ -22,8 +22,19 @@ class ProfileForm(forms.ModelForm):
 class PrivacySettingsForm(forms.ModelForm):
     class Meta:
         model = JobSeekerProfile
-        fields = ["show_bio", "show_education", "show_experience", "show_links"]
+        fields = [ "show_location", "show_headline","show_skills","show_bio","show_education","show_experience","show_projects","show_links"]
 
+        labels = {
+            "show_location": "Show location to recruiters",
+            "show_headline": "Show headline to recruiters",
+            "show_skills": "Show skills to recruiters",
+            "show_bio": "Show biography to recruiters",
+            "show_education": "Show education to recruiters",
+            "show_experience": "Show work experience to recruiters",
+            "show_projects": "Show projects to recruiters",
+            "show_links": "Show links to recruiters",
+        }
+        
 class EducationForm(forms.ModelForm):
     class Meta:
         model = Education
@@ -63,12 +74,12 @@ class CandidateSearchForm(forms.Form):
         projects = self.cleaned_data.get("projects")
 
         if skills:
-            queryset = queryset.filter(skills__icontains=skills)
+            queryset = queryset.filter(show_skills = True, skills__icontains=skills)
 
         if location:
-            queryset = queryset.filter(location__icontains=location)
+            queryset = queryset.filter(show_location = True, location__icontains=location)
 
         if projects:
-            queryset = queryset.filter(project_entries__name__icontains=projects)
+            queryset = queryset.filter(show_projects=True, project_entries__name__icontains=projects)
 
         return queryset.distinct()

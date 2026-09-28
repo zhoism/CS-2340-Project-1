@@ -291,14 +291,6 @@ button {
   padding: 16px 18px;
 }
 
-.application-row-thumb {
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
-  background: #ddd;
-  flex-shrink: 0;
-}
-
 .application-row-main {
   flex: 1;
   min-width: 0;
@@ -461,4 +453,96 @@ button {
   color: #999;
   font-size: 0.82rem;
   padding: 4px 2px;
+}
+
+/* job listings */
+.jobs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.jobs-header h1 {
+  margin: 0;
+}
+
+.jobs-header a {
+  color: #333;
+  text-decoration: none;
+}
+
+.job-listing {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.4fr auto;
+  align-items: center;
+  gap: 24px;
+  background: white;
+  border: 1px solid #999;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.job-role,
+.job-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.job-role a {
+  color: #111;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.job-role span {
+  font-size: 0.7rem;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+.job-info {
+  font-size: 0.9rem;
+}
+
+.job-label {
+  font-size: 0.68rem;
+  margin-bottom: 3px;
+  letter-spacing: 0.05em;
+}
+
+.manage-btn {
+  background: #e8e8e8;
+  color: #111;
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+
+.manage-btn:hover {
+  background: #d8d8d8;
+}
+
+@media (max-width: 700px) {
+  .job-listing {
+    grid-template-columns: 1fr;
+  }
+
+  .manage-btn {
+    text-align: center;
+  }
+}
+
+.create-job-btn {
+  background: #e8e8e8;
+  color: #111;
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.create-job-btn:hover {
+  background: #d8d8d8;
 }

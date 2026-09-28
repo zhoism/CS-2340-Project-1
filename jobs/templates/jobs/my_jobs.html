@@ -3,20 +3,35 @@
 {% block title %}My postings{% endblock %}
 
 {% block content %}
-<div class="section-header">
+<div class="jobs-header">
   <h1>Job Listings</h1>
-  <a href="{% url 'jobs:create' %}">+ Post a new job</a>
+  <a class="create-job-btn" href="{% url 'jobs:create' %}">+ Create Job</a>
 </div>
 
 {% for job in jobs %}
-  <div class="entry-card">
-    <h2><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h2>
-    <p>{{ job.company }} · {{ job.location }} · {{ job.get_remote_type_display }}</p>
-    <p>
-      {{ job.get_status_display }} · posted {{ job.created_at|date:"M j, Y" }}
-      · <a href="{% url 'jobs:edit' job.pk %}">Edit</a>
-      · <a href="{% url 'applications:applicants' job.pk %}">View Applicants</a>
-    </p>
+  <div class="job-listing">
+    <div class="job-role">
+      <a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a>
+      <span>{{ job.company }}</span>
+    </div>
+
+    <div class="job-info">
+      <span class="job-label">LOCATION</span>
+      <span>{{ job.location }}</span>
+    </div>
+
+    <div class="job-info">
+      <span class="job-label">SALARY</span>
+      {% if job.salary_min and job.salary_max %}
+        <span>${{ job.salary_min }} - ${{ job.salary_max }} {{ job.get_salary_period_display }}</span>
+      {% else %}
+        <span>Not specified</span>
+      {% endif %}
+    </div>
+
+    <a class="manage-btn" href="{% url 'applications:applicants' job.pk %}">
+      Manage Applications
+    </a>
   </div>
 {% empty %}
   <p class="empty">You haven't posted any jobs yet.</p>

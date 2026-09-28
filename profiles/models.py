@@ -12,9 +12,13 @@ class JobSeekerProfile(models.Model):
     portfolio_url = models.URLField(blank=True)
 
     #privacy settings
+    show_location = models.BooleanField(default=True)
+    show_headline = models.BooleanField(default=True)
+    show_skills = models.BooleanField(default=True)
     show_bio = models.BooleanField(default = True)
     show_education = models.BooleanField(default = True)
     show_experience = models.BooleanField(default = True)
+    show_projects = models.BooleanField(default=True)
     show_links = models.BooleanField(default = True)
 
     
