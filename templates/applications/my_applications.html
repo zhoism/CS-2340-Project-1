@@ -17,9 +17,8 @@
 
       <div class="application-row-meta">
         <div>Date Applied<span>{{ application.created_at|date:"M j, Y" }}</span></div>
+        <div>Status<span>{{ application.get_status_display }}</span></div>
       </div>
-
-      <span class="status-badge status-{{ application.status }}">{{ application.get_status_display }}</span>
 
       <a href="{% url 'jobs:detail' application.job.id %}" class="btn-primary">View Application</a>
     </div>
