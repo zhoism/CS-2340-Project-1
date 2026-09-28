@@ -143,6 +143,10 @@ def job_restore(request, pk):
 ## display and filter active job postings
 @login_required
 def job_search(request):
+    ## recruiters don't search jobs, they manage their own postings instead
+    if request.user.is_recruiter:
+        return redirect("jobs:mine")
+
     form = JobSearchForm(request.GET or None)
     jobs = Job.objects.filter(status=Job.Status.ACTIVE)
 

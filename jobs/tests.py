@@ -42,7 +42,9 @@ class JobTests(TestCase):
 
     ## a user can filter for jobs
     def test_job_search_filters_correctly(self):
-        self.client.login(username="rita", password="pw-rita-123")
+        ## job seekers search, recruiters get sent to their own listings
+        User.objects.create_user(username="sid", password="pw-sid-123")
+        self.client.login(username="sid", password="pw-sid-123")
         
         # Create test jobs
         job1 = Job.objects.create(
