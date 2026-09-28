@@ -61,9 +61,13 @@
 </div>
 
 {% if user.is_job_seeker %}
-  <a href="{% url 'applications:apply' job_id=job.id %}">
-    Apply
-  </a>
+  {% if already_applied %}
+    <span>Applied</span>
+  {% else %}
+    <a href="{% url 'applications:apply' job_id=job.id %}">
+      Apply
+    </a>
+  {% endif %}
 {% endif %}
 
 {% if can_moderate %}
