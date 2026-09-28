@@ -1,8 +1,12 @@
+from django.contrib import messages
 from django.contrib.auth import login
-from django.shortcuts import redirect, render
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 
 from .forms import SignUpForm
+from .models import User
 
 
 class HomeView(TemplateView):
@@ -22,3 +26,60 @@ def signup(request):
 
 ## simple form. POST, validate, then save the user, and then login so they are logged in immediately, and redirect home.
 ## If failed, re-redner with errors
+
+
+# ---------- story 21: admins manage users and roles ----------
+
+## same rule as job moderation: the Administrator role, or a superuser
+def is_platform_admin(user):
+    if not user.is_authenticated:
+        return False
+    if user.is_admin_role:
+        return True
+    if user.is_superuser:
+        return True
+    return False
+
+
+def admin_required(view):
+    return login_required(user_passes_test(is_platform_admin)(view))
+
+
+## lists every user. ?role=recruiter (or job_seeker, admin) in the url shows only that role
+@admin_required
+def manage_users(request):
+    users = User.objects.order_by("username")
+
+    role = request.GET.get("role")
+    if role in User.Role.values:
+        users = users.filter(role=role)
+
+    context = {
+        "users": users,
+        "role": role,
+        "roles": User.Role.choices,  ## for the filter links and the role dropdowns
+    }
+    return render(request, "accounts/manage_users.html", context)
+
+
+## saves one user's role and active status from their form on the users page
+@admin_required
+@require_POST
+def update_user(request, pk):
+    account = get_object_or_404(User, pk=pk)
+
+    ## admins can't change their own account, so they can't lock themselves out
+    if account == request.user:
+        messages.error(request, "You can't change your own account.")
+        return redirect("manage_users")
+
+    role = request.POST.get("role")
+    if role in User.Role.values:
+        account.role = role
+
+    ## an unchecked checkbox isn't sent at all, so missing means deactivated (can't log in)
+    account.is_active = "is_active" in request.POST
+    account.save()
+
+    messages.success(request, f"Updated {account.username}.")
+    return redirect("manage_users")
