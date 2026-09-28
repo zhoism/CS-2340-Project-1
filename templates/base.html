@@ -19,12 +19,8 @@
           <a href="{% url 'profiles:candidate_search' %}" class="nav-link">Candidates</a>
         {% endif %}
 
-        <!-- Job seekers get a link to search for jobs-->
-        <a href="{% url 'jobs:search' %}">
-          {% if user.is_authenticated and user.role == 'job_seeker' %}
-            Jobs
-          {% endif %}
-        </a>
+        <!-- job search for everyone except recruiters; they use their own Job Listings below -->
+        {% if not user.is_recruiter %}<a href="{% url 'jobs:search' %}">Jobs</a>{% endif %}
         
         <!--recruiters get a link to their own job postings-->
         {% if user.is_recruiter %}<a href="{% url 'jobs:mine' %}">Job Listings</a>{% endif %}
@@ -35,6 +31,7 @@
 
         <!--administrators get a link to job moderation-->
         {% if user.is_admin_role or user.is_superuser %}<a href="{% url 'jobs:moderate' %}">Moderate</a>{% endif %}
+        {% if user.is_admin_role or user.is_superuser %}<a href="{% url 'manage_users' %}">Users</a>{% endif %}
         <!--PFP icon on navbar should open a dropdown with:link to profile, settings, and logout-->
          <div class="nav-dropdown">
           <button type="button" class="nav-pfp-btn" onclick="document.getElementById('nav-menu').classList.toggle('open')">

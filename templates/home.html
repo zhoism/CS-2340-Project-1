@@ -1,11 +1,109 @@
 {% extends "base.html" %}
 {% block title %}Home · Job Board{% endblock %}
+
 {% block content %}
-  <h1>Welcome to Job Board</h1>
-  {% if user.is_authenticated %}
-    <p>You are signed in as a <strong>{{ user.get_role_display }}</strong>.</p>
-  {% else %}
-    <p>A meeting point for early-career job seekers and recruiters.</p>
-    <p><a href="{% url 'signup' %}">Create an account</a> or <a href="{% url 'login' %}">log in</a>.</p>
+
+{% if user.is_authenticated %}
+
+  {% if user.is_job_seeker %}
+    <div class="home-page">
+      <h1>Welcome {{ user.first_name|default:user.username }}!</h1>
+
+      <div class="home-actions">
+        <a href="{% url 'applications:my_applications' %}">View Applications →</a>
+        <a href="{% url 'jobs:search' %}">Explore Jobs →</a>
+      </div>
+
+      <h3>Recommended Jobs</h3>
+
+      {% for job in recommended_jobs %}
+        <div class="home-job">
+
+          <div class="home-job-role">
+            <a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a>
+            <span>{{ job.company }}</span>
+          </div>
+
+          <div class="home-job-info">
+            <span class="home-label">LOCATION</span>
+            <span>{{ job.location }}</span>
+          </div>
+
+          <div class="home-job-info">
+            <span class="home-label">SALARY</span>
+            {% if job.salary_min and job.salary_max %}
+              <span>${{ job.salary_min }} - ${{ job.salary_max }}</span>
+            {% else %}
+              <span>Not specified</span>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="empty">No jobs available right now.</p>
+      {% endfor %}
+    </div>
+
+  {% elif user.is_recruiter %}
+    <div class="home-page">
+      <h1>Welcome {{ user.username }}!</h1>
+
+      <div class="home-actions">
+        <a href="{% url 'jobs:mine' %}">View Job Listings →</a>
+        <a href="{% url 'profiles:candidate_search' %}">Explore Candidates →</a>
+      </div>
+
+      <h3>Recommended Job Candidates</h3>
+
+      {% for profile in recommended_candidates %}
+        <div class="candidate-row">
+          <div class="candidate-name">
+            <span>
+              {{ profile.user.get_full_name|default:profile.user.username }}
+            </span>
+            <small>FULL NAME</small>
+          </div>
+
+          <div class="candidate-education">
+            <small>EDUCATION</small>
+
+            {% if profile.show_education and profile.education_entries.first %}
+              <span>{{ profile.education_entries.first.school_name }}</span>
+            {% else %}
+              <span>Not specified</span>
+            {% endif %}
+          </div>
+
+          <a class="view-profile-btn" href="{% url 'profiles:view' %}">
+            View Profile
+          </a>
+        </div>
+      {% empty %}
+        <p class="empty">No candidates available right now.</p>
+      {% endfor %}
+    </div>
+
+    {% elif user.role == 'admin' or user.is_superuser %}
+  <div class="home-page">
+    <h1>Welcome {{ user.username }}!</h1>
+
+    <div class="home-actions">
+      <a href="{% url 'jobs:moderate' %}">Moderate →</a>
+      <a href="{% url 'manage_users' %}">Go to Users →</a>
+    </div>
+  </div>
+  
   {% endif %}
+
+{% else %}
+  <div class="home-page logged-out-home">
+    <h1>Welcome to Job Board!</h1>
+    <p>A meeting point for early-career job seekers and recruiters.</p>
+
+    <div class="home-actions">
+      <a href="{% url 'login' %}">Log In →</a>
+      <a href="{% url 'signup' %}">Sign Up →</a>
+    </div>
+  </div>
+{% endif %}
+
 {% endblock %}
