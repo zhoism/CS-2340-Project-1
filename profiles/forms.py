@@ -74,13 +74,13 @@ class CandidateSearchForm(forms.Form):
         projects = self.cleaned_data.get("projects")
 
         if skills:
-            queryset = queryset.filter(skills__icontains=skills)
+            queryset = queryset.filter(show_skills = True, skills__icontains=skills)
 
         if location:
-            queryset = queryset.filter(location__icontains=location)
+            queryset = queryset.filter(show_location = True, location__icontains=location)
 
         # Direct relation filter
         if projects:
-            queryset = queryset.filter(project_entries__name__icontains=projects)
+            queryset = queryset.filter(show_projects=True, project_entries__name__icontains=projects)
 
         return queryset.distinct()
