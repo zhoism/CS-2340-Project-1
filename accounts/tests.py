@@ -50,3 +50,16 @@ class PageTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)  # re-rendered with errors
         self.assertFalse(User.objects.filter(username="mallory").exists())
+
+
+## story 21: an admin changes a seeker into a recruiter from the users page
+class ManageUsersTests(TestCase):
+    def test_admin_can_change_role(self):
+        admin = User.objects.create_user("boss", password="a-strong-pass-987", role=User.Role.ADMIN)
+        seeker = User.objects.create_user("sam", password="a-strong-pass-987")
+        self.client.force_login(admin)
+
+        self.client.post(reverse("update_user", args=[seeker.pk]), {"role": "recruiter", "is_active": "on"})
+
+        seeker.refresh_from_db()
+        self.assertEqual(seeker.role, User.Role.RECRUITER)

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{# Story 21: administrators see every user and can change their role or deactivate them. #}
+{% block title %}Manage users{% endblock %}
+
+{% block content %}
+<h1>Manage users</h1>
+
+<!--filter by role; ?role=... in the url is read by the manage_users view-->
+<p>
+  Show:
+  <a href="{% url 'manage_users' %}">All</a>
+  {% for value, label in roles %}
+    · <a href="?role={{ value }}">{{ label }}</a>
+  {% endfor %}
+</p>
+
+<!--"account" not "user", because "user" is already the admin who is logged in-->
+{% for account in users %}
+  <div class="entry-card">
+    <h2>{{ account.get_full_name|default:account.username }}</h2>
+    <p>{{ account.username }} · {{ account.email|default:"no email" }} · joined {{ account.date_joined|date:"M j, Y" }}</p>
+    <p>Role: <strong>{{ account.get_role_display }}</strong>{% if not account.is_active %} · <strong>Deactivated</strong>{% endif %}</p>
+
+    {% if account == user %}
+      <p class="empty">This is you.</p>
+    {% else %}
+      <form method="post" action="{% url 'update_user' account.pk %}" class="inline">
+        {% csrf_token %}
+        <select name="role">
+          {% for value, label in roles %}
+            <option value="{{ value }}" {% if account.role == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <label><input type="checkbox" name="is_active" {% if account.is_active %}checked{% endif %}> Active</label>
+        <button type="submit">Save</button>
+      </form>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="empty">No users{% if role %} with this role{% endif %}.</p>
+{% endfor %}
+{% endblock %}

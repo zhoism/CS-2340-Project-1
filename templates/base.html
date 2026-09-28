@@ -37,6 +37,7 @@
 
         <!--administrators get a link to job moderation-->
         {% if user.is_admin_role or user.is_superuser %}<a href="{% url 'jobs:moderate' %}">Moderate</a>{% endif %}
+        {% if user.is_admin_role or user.is_superuser %}<a href="{% url 'manage_users' %}">Users</a>{% endif %}
         <!--PFP icon on navbar should open a dropdown with:link to profile, settings, and logout-->
          <div class="nav-dropdown">
           <button type="button" class="nav-pfp-btn" onclick="document.getElementById('nav-menu').classList.toggle('open')">
