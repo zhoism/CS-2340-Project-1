@@ -48,6 +48,8 @@ class Job(models.Model):
 
 
     location = models.CharField(max_length=150)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
 
     ## remote type chooses from the choices above
     remote_type = models.CharField(
