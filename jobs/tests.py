@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from .geo import distance_miles, jobs_within
 from .models import Job
 
 User = get_user_model()
@@ -83,3 +84,39 @@ class JobTests(TestCase):
         response = self.client.get(reverse("jobs:search"), {"visa_sponsorship": "true"})
         self.assertIn(job1, response.context["jobs"])
         self.assertNotIn(job2, response.context["jobs"])
+
+
+class DistanceTests(TestCase):
+    ## same point is 0 miles apart
+    def test_same_point_is_zero(self):
+        self.assertEqual(distance_miles(33.77, -84.39, 33.77, -84.39), 0)
+
+    ## one degree of latitude is about 69 miles
+    def test_one_degree_latitude(self):
+        self.assertAlmostEqual(distance_miles(0, 0, 1, 0), 69.1, delta=0.5)
+
+    ## A to B is the same as B to A
+    def test_symmetric(self):
+        self.assertAlmostEqual(
+            distance_miles(33.77, -84.39, 34.05, -118.24),
+            distance_miles(34.05, -118.24, 33.77, -84.39),
+        )
+
+    ## only pinned jobs inside the radius come back
+    def test_jobs_within(self):
+        recruiter = User.objects.create_user(
+            username="rita", password="pw-rita-123", role=User.Role.RECRUITER
+        )
+
+        def make_job(title, lat, lng):
+            return Job.objects.create(
+                posted_by=recruiter, title=title, company="Acme",
+                description="x", location="x", latitude=lat, longitude=lng,
+            )
+
+        near = make_job("Near", 33.78, -84.39)     # about 1 mile away
+        make_job("Far", 34.05, -118.24)            # Los Angeles
+        make_job("No pin", None, None)
+
+        result = jobs_within(Job.objects.all(), 33.77, -84.39, 10)
+        self.assertEqual(result, [near])
