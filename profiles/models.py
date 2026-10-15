@@ -4,6 +4,11 @@ class JobSeekerProfile(models.Model):
     profile_picture = models.ImageField(upload_to='profile_photos/', blank = True, null = True) # Images will be stored in MEDIA_ROOT/photos/
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     location = models.CharField(max_length=150, blank=True)
+    # map pin (click-to-pin), used for applicant clusters (story 19); hidden when show_location is off
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    # preferred commute radius for the jobs map (story 9); blank = no preference
+    commute_radius_miles = models.PositiveIntegerField(null=True, blank=True)
     biography = models.TextField(blank = True)
     headline = models.CharField(max_length = 150, blank=True)
     skills = models.TextField(blank=True)
