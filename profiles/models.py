@@ -1,10 +1,11 @@
 from django.db import models
 from django.conf import settings
+from geopy.geocoders import Nominatim
 class JobSeekerProfile(models.Model):
     profile_picture = models.ImageField(upload_to='profile_photos/', blank = True, null = True) # Images will be stored in MEDIA_ROOT/photos/
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     location = models.CharField(max_length=150, blank=True)
-    # map pin (click-to-pin), used for applicant clusters (story 19); hidden when show_location is off
+    # map pin, filled in from `location` on save (see save below); used for applicant clusters (story 19)
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     # preferred commute radius for the jobs map (story 9); blank = no preference
@@ -32,6 +33,26 @@ class JobSeekerProfile(models.Model):
         return [s.strip() for s in self.skills.split(",") if s.strip()]
     def __str__(self):
         return f"{str(self.user)}'s profile"
+
+    ## story 19: turn the location text ("Atlanta, GA") into a map pin, the same way jobs do
+    ## only looks it up when there's no pin yet or the seeker changed their location; clearing the location clears the pin
+    ## if the lookup fails (no internet, unknown place) the profile still saves, just without a pin
+    def save(self, *args, **kwargs):
+        old_location = None
+        if self.pk:
+            old_location = JobSeekerProfile.objects.filter(pk=self.pk).values_list("location", flat=True).first()
+
+        if not self.location:
+            self.latitude = self.longitude = None
+        elif self.latitude is None or (self.pk and self.location != old_location):
+            try:
+                result = Nominatim(user_agent="cs2340-job-board").geocode(self.location, timeout=10)
+                if result:
+                    self.latitude, self.longitude = result.latitude, result.longitude
+            except Exception:
+                pass
+
+        super().save(*args, **kwargs)
 
 
 # Model to be able to add multiple different educations and experiences

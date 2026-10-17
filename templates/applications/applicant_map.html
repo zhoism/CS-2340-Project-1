@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{# Story 19: where this recruiter's applicants are. clusters come from applications.views.applicant_map #}
+{% block title %}Applicant Map · Job Board{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div class="section-header">
+  <h1>Applicant Map</h1>
+</div>
+<p class="empty">Where applicants to your jobs are coming from. Bigger circles mean more applicants.
+  Applicants who hid their location aren't shown.</p>
+
+{% if clusters %}
+  <div id="map" style="height: 500px;"></div>
+{% else %}
+  <p class="empty">No applicant locations to show yet.</p>
+{% endif %}
+
+{{ clusters|json_script:"clusters-data" }}
+<script>
+  const clusters = JSON.parse(document.getElementById('clusters-data').textContent);
+
+  if (clusters.length) {
+    const map = L.map('map');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // one circle per cluster, bigger for more applicants, labeled with the count
+    const circles = clusters.map(c =>
+      L.circleMarker([c.lat, c.lng], { radius: 10 + 5 * Math.sqrt(c.count), color: '#4d856b', fillColor: '#4d856b', fillOpacity: 0.7 })
+        .bindTooltip(String(c.count), { permanent: true, direction: 'center', className: 'cluster-count' })
+        .bindPopup(c.count + (c.count === 1 ? ' applicant' : ' applicants'))
+    );
+
+    // zoom the map so every cluster fits on screen
+    const group = L.featureGroup(circles).addTo(map);
+    map.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 10 });
+  }
+</script>
+{% endblock %}
