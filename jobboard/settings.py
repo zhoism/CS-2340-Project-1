@@ -145,3 +145,6 @@ LOGOUT_REDIRECT_URL = 'home'
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+#for map
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
