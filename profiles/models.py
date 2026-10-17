@@ -45,6 +45,7 @@ class JobSeekerProfile(models.Model):
         if not self.location:
             self.latitude = self.longitude = None
         elif self.latitude is None or (self.pk and self.location != old_location):
+            self.latitude = self.longitude = None   ## drop the old pin so a failed lookup doesn't leave it at the old place
             try:
                 result = Nominatim(user_agent="cs2340-job-board").geocode(self.location, timeout=10)
                 if result:
