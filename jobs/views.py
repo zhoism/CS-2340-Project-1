@@ -86,11 +86,14 @@ def job_detail(request, pk): #gets job detail by job id
 
     ## if this seeker already applied, the page shows "Applied" instead of the Apply link
     already_applied = job.applications.filter(applicant=request.user).exists()
+    ## story 10: shows "In cart" instead of the Add to cart button
+    in_cart = job.saved_by.filter(user=request.user).exists()
 
     context = {
         "job": job,
         "can_moderate": is_moderator(request.user),  ## shows the remove/restore buttons
         "already_applied": already_applied,
+        "in_cart": in_cart,
     }
     return render(request, "jobs/job_detail.html", context)
 

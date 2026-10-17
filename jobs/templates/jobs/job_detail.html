@@ -68,6 +68,17 @@
       Apply
     </a>
   {% endif %}
+
+  {# story 10: save to cart to compare before applying #}
+  {% if in_cart %}
+    <a href="{% url 'cart:index' %}">In cart</a>
+  {% elif job.status == "active" %}
+    <form method="post" action="{% url 'cart:add' job.pk %}" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn-primary">Add to cart</button>
+    </form>
+  {% endif %}
 {% endif %}
 
 {% if can_moderate %}
