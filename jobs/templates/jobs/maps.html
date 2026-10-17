@@ -1,0 +1,104 @@
+{%extends "base.html"%}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div class="p-3">
+  <div class="container">
+    <h2>Jobs Near You</h2>
+    <hr />
+    <div class="d-flex gap-2 mb-3">
+      <button id="locate-btn" class="btn btn-primary">Find jobs near me</button>
+      <select id="radius" class="form-select w-auto">
+        <option value="10">Within 10 km</option>
+        <option value="25" selected>Within 25 km</option>
+        <option value="50">Within 50 km</option>
+        <option value="100">Within 100 km</option>
+        <option value="0">Show all</option>
+      </select>
+    </div>
+    <div id="map" style="height: 500px;"></div>
+  </div>
+</div>
+{{ jobs_data|json_script:"jobs-data" }}
+<script>
+  // 1. Read the data from the view
+  const jobs = JSON.parse(document.getElementById('jobs-data').textContent);
+
+  // 2. Create the map and background tiles
+  const map = L.map('map').setView([39.8283, -98.5795], 4); // center of the US
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // 3. A layer to hold markers so we can clear and redraw them
+  const markerLayer = L.layerGroup().addTo(map);
+  let userLatLng = null;
+  let userMarker = null;
+
+  // Distance between two lat/lng points in km (haversine formula)
+  function distanceKm(lat1, lng1, lat2, lng2) {
+    const R = 6371, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 +
+              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  // 4. Draw a marker for each job (filtered by radius if we know the user's location)
+  function drawMarkers() {
+    markerLayer.clearLayers();
+    const radius = parseFloat(document.getElementById('radius').value);
+
+    jobs.forEach(job => {
+      if (userLatLng && radius > 0 &&
+          distanceKm(userLatLng.lat, userLatLng.lng, job.lat, job.lng) > radius) {
+        return; // too far away, skip it
+      }
+
+      const marker = L.marker([job.lat, job.lng]).addTo(markerLayer);
+
+      const popup = document.createElement('div');
+
+      const title = document.createElement('strong');
+      title.textContent = job.title;
+
+      const company = document.createElement('div');
+      company.textContent = job.company;
+
+      const details = document.createElement('div');
+      details.textContent = job.location + ' · ' + job.remote_type;
+
+      const link = document.createElement('a');
+      link.href = job.url;
+      link.textContent = 'View job';
+
+      popup.append(title, company, details, link);
+      marker.bindPopup(popup);
+    });
+  }
+
+  // 5. "Find jobs near me" button
+  document.getElementById('locate-btn').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      userLatLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (userMarker) map.removeLayer(userMarker);
+      userMarker = L.circleMarker([userLatLng.lat, userLatLng.lng], { radius: 8, color: 'red' })
+        .addTo(map).bindPopup('You are here');
+      map.setView([userLatLng.lat, userLatLng.lng], 10);
+      drawMarkers();
+    }, () => alert('Could not get your location. Check your browser permissions.'));
+  });
+
+  // Redraw when the radius changes, and draw once on page load
+  document.getElementById('radius').addEventListener('change', drawMarkers);
+  drawMarkers();
+</script>
+{% endblock content %}

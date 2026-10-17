@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import JobForm, JobSearchForm
 from .models import Job
-
+from django.urls import reverse
 
 def recruiter_required(view):
     """Only logged-in recruiters can see this; everyone else redirected to login."""
@@ -152,5 +152,23 @@ def job_search(request):
 
     if form.is_valid():
         jobs = form.filter_queryset(jobs)
+    mappable = jobs.filter(status = Job.Status.ACTIVE, latitude__isnull=False, longitude__isnull=False)
+    job_data = []
+    for job in mappable: 
+        job_data.append({
+        'id':job.id,
+        'title':job.title, 
+        'company':job.company, 
+        'location': job.location,
+        'remote_type': job.get_remote_type_display(),
+        'lat': job.latitude,                    
+        'lng': job.longitude,
+        'url': reverse('jobs:detail', args=[job.id]),
+        })
+        
 
-    return render(request, "jobs/job_search.html", {"form": form, "jobs": jobs})
+    return render(request, "jobs/job_search.html", {
+        "form": form,
+        "jobs": jobs,
+        "jobs_data": job_data,
+    })

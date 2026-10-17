@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
-
+from geopy.geocoders import Nominatim
+from geopy.exc import GeopyError
 
 class Job(models.Model):
     """One job posting, created and owned by a recruiter."""
@@ -79,6 +80,37 @@ class Job(models.Model):
 
     def __str__(self):
         return f"{self.title} at {self.company}" # return as string
+
+    def save(self, *args, **kwargs):
+        # find the old location (None if this is a new job)
+        old_location = None
+        if self.pk:
+            old_location = (
+                Job.objects.filter(pk=self.pk)
+                .values_list("location", flat=True)
+                .first()
+            )
+
+        location_changed = old_location != self.location
+        missing_coords = self.latitude is None or self.longitude is None
+
+        # only geocode when needed, and skip remote jobs
+        if (
+            self.location
+            and self.remote_type != self.RemoteType.REMOTE
+            and (missing_coords or location_changed)
+        ):
+            try:
+                geolocator = Nominatim(user_agent="cs2340-job-board")
+                result = geolocator.geocode(self.location, timeout=10)
+                print("GEOCODE RESULT:", result)
+                if result:
+                    self.latitude = result.latitude
+                    self.longitude = result.longitude
+            except Exception as e:
+                print("GEOCODE ERROR:", repr(e))
+
+        super().save(*args, **kwargs)
 
     # derived values
 
