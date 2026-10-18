@@ -54,32 +54,30 @@
 
       <h3>Recommended Job Candidates</h3>
 
-      {% for profile in recommended_candidates %}
-        <div class="candidate-row">
-          <div class="candidate-name">
-            <span>
-              {{ profile.user.get_full_name|default:profile.user.username }}
-            </span>
-            <small>FULL NAME</small>
-          </div>
-
-          <div class="candidate-education">
-            <small>EDUCATION</small>
-
-            {% if profile.show_education and profile.education_entries.first %}
-              <span>{{ profile.education_entries.first.school_name }}</span>
-            {% else %}
-              <span>Not specified</span>
-            {% endif %}
-          </div>
-
-          <a class="view-profile-btn" href="{% url 'profiles:view' %}">
-            View Profile
-          </a>
+      
+    {% for recommendation in candidate_recommendations %}
+      <div class="candidate-row">
+        <div class="candidate-name">
+          <span>
+            {{ recommendation.profile.user.get_full_name|default:recommendation.profile.user.username }}
+          </span>
+          <small>FULL NAME</small>
         </div>
-      {% empty %}
-        <p class="empty">No candidates available right now.</p>
-      {% endfor %}
+
+        <div class="candidate-education">
+          <small>RECOMMENDED FOR</small>
+          {% for job in recommendation.matching_jobs %}
+            <span>{{ job.title }}</span>
+          {% endfor %}
+        </div>
+
+        <a class="view-profile-btn" href="{% url 'profiles:candidate_profile' recommendation.profile.user.id %}">
+          View Profile
+        </a>
+      </div>
+    {% empty %}
+      <p class="empty">No matching candidates available right now.</p>
+    {% endfor %}
     </div>
 
     {% elif user.role == 'admin' or user.is_superuser %}

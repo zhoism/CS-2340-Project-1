@@ -234,3 +234,10 @@ def email_candidate(request, user_id):
     else:
         form = CandidateEmailForm()
     return render(request, "profiles/email_candidate.html", {"form": form, "candidate": candidate})
+
+@recruiter_required
+def candidate_profile(request, user_id):
+    profile = get_object_or_404(
+        JobSeekerProfile, user__id=user_id, user__role=User.Role.JOB_SEEKER, user__is_active=True
+    )
+    return render(request, "profiles/view_profile.html", {"profile": profile})

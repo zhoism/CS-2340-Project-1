@@ -24,10 +24,34 @@ class HomeView(TemplateView):
                 )[:3]
 
             elif self.request.user.is_recruiter:
-                context["recommended_candidates"] = JobSeekerProfile.objects.filter(
-                    user__role="job_seeker"
-                ).select_related("user").prefetch_related("education_entries")[:2]
+                jobs = Job.objects.filter( posted_by=self.request.user, status=Job.Status.ACTIVE)
+                candidates = JobSeekerProfile.objects.filter(
+                    user__role=User.Role.JOB_SEEKER, user__is_active=True, show_skills=True
+                ).select_related("user")
 
+                recommendations = []
+                
+                for candidate in candidates:
+                    candidate_skills = {skill.casefold() for skill in candidate.skill_list()}
+                    matching_jobs = []
+                    best_score = 0
+
+                    for job in jobs:
+                        job_skills = {skill.casefold() for skill in job.skill_list}
+                        matching_skills = candidate_skills & job_skills
+
+                        if matching_skills:
+                            matching_jobs.append(job)
+                            score = len(matching_skills) / len(job_skills)
+                            best_score = max(best_score, score)
+                    if matching_jobs:
+                        recommendations.append({
+                            "profile": candidate,
+                            "matching_jobs": matching_jobs,
+                            "score": best_score,
+                        })
+                recommendations.sort(key=lambda rec: rec["score"], reverse=True)
+                context["candidate_recommendations"] = recommendations[:3]
         return context
 
 
