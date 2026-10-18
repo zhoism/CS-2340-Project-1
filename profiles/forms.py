@@ -83,3 +83,16 @@ class CandidateSearchForm(forms.Form):
             queryset = queryset.filter(show_projects=True, project_entries__name__icontains=projects)
 
         return queryset.distinct()
+
+class CandidateEmailForm(forms.Form):
+    subject = forms.CharField(max_length=200)
+    message = forms.CharField(
+        max_length=5000,
+        widget=forms.Textarea
+    )
+
+    def clean_subject(self):
+        subject = self.cleaned_data["subject"]
+        if "\r" in subject or "\n" in subject:
+            raise forms.ValidationError("Subject cannot contain new lines.")
+        return subject

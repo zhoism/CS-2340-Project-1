@@ -52,6 +52,7 @@
             {% endfor %}
           </ul>
         {% endif %}
+        <a href="{% url 'profiles:email_candidate' candidate.user.id %}" class="btn btn-primary">Email Candidate</a>
       </div>
     {% empty %}
       <p class="empty">No candidates found matching your criteria.</p>

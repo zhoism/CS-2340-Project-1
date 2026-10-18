@@ -133,7 +133,17 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'  # collectstatic copies everything here f
 # Email
 # https://docs.djangoproject.com/en/5.0/topics/email/#topic-email-configuration
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # prints emails to the terminal
+EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend'
+    if os.environ.get("EMAIL_HOST_USER")
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or "webmaster@localhost"
+EMAIL_TIMEOUT = 10
 
 # Custom user model — must be set before the first migration.
 AUTH_USER_MODEL = 'accounts.User'

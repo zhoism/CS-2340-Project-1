@@ -1,10 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required,user_passes_test
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect, render
-from .forms import ProfileForm, EducationForm, WorkExperienceForm, PrivacySettingsForm, NameForm, ProjectForm, CandidateSearchForm
+from .forms import ProfileForm, EducationForm, WorkExperienceForm, PrivacySettingsForm, NameForm, ProjectForm, CandidateSearchForm, CandidateEmailForm
 from .models import JobSeekerProfile, Education, WorkExperience, Project
 from django.shortcuts import get_object_or_404
+from django.conf import settings as django_settings
+from django.core.mail import EmailMessage
+from django.core.validators import validate_email
+from django.views.decorators.http import require_http_methods
+from accounts.models import User
+import smtplib
 
 def recruiter_required(view):
     """Only logged-in recruiters can see this; everyone else redirected to login."""
@@ -188,3 +194,43 @@ def candidate_search(request):
         'candidates': candidates,
     }
     return render(request, 'profiles/candidates.html', context)
+
+@recruiter_required
+@require_http_methods(["GET", "POST"])
+def email_candidate(request, user_id):
+    candidate = get_object_or_404(
+        User, pk=user_id, role=User.Role.JOB_SEEKER, is_active=True
+    )
+
+    try:
+        validate_email(candidate.email)
+    except ValidationError:
+        messages.error(request, "This candidate does not have a valid email address.")
+        return redirect("profiles:candidate_search")
+    if request.method == "POST":
+        form = CandidateEmailForm(request.POST)
+        if form.is_valid():
+            try:
+                validate_email(request.user.email)
+            except ValidationError:
+                form.add_error(None, "Please add a valid email to your account before sending.")
+            else:
+                email = EmailMessage(
+                    subject=form.cleaned_data["subject"],
+                    body=form.cleaned_data["message"],
+                    from_email=django_settings.DEFAULT_FROM_EMAIL,
+                    to=[candidate.email],
+                    reply_to=[request.user.email],
+                )
+                try:
+                    sent = email.send(fail_silently=False)
+                    if sent:
+                        messages.success(request, "Email sent successfully.")
+                        return redirect("profiles:candidate_search")
+                    else:
+                        form.add_error(None, "Failed to send email. Please try again later.")
+                except (smtplib.SMTPException, OSError):
+                    form.add_error(None, "Failed to send email. Please try again.")
+    else:
+        form = CandidateEmailForm()
+    return render(request, "profiles/email_candidate.html", {"form": form, "candidate": candidate})

@@ -52,6 +52,9 @@
     <p><strong>Company:</strong> {{ application.job.company }}</p>
     <p><strong>Email:</strong> {{ application.applicant.email }}</p>
     <p><strong>Status:</strong> {{ application.get_status_display }}</p>
+    <a href="{% url 'profiles:email_candidate' application.applicant.id %}" class="btn btn-primary">
+        Email Candidate
+    </a>
 
     {% if application.additional_info %}
         <h3>Additional Information</h3>

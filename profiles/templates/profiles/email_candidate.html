@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Email Candidate{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Email Candidate</h1>
+    <p>Sending email to: {{ candidate.get_full_name|default:candidate.username }}</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Send Email</button>
+        <a href="{% url 'profiles:candidate_search' %}" class="btn">Cancel</a>
+    </form>
+</div>
+{% endblock %}
