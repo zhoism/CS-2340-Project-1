@@ -1,3 +1,60 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from jobs.models import Job
+from profiles.models import JobSeekerProfile
+
+from .clusters import applicant_clusters, applicant_pins
+from .models import Application
+
+User = get_user_model()
+
+
+class ApplicantMapTests(TestCase):
+    def setUp(self):
+        self.recruiter = User.objects.create_user(
+            username="rita", password="pw-rita-123", role=User.Role.RECRUITER
+        )
+        self.job = self.make_job(self.recruiter)
+
+    ## remote job, so saving it doesn't try to geocode over the internet
+    def make_job(self, recruiter):
+        return Job.objects.create(
+            posted_by=recruiter, title="Intern", company="Acme",
+            description="x", location="Anywhere", remote_type=Job.RemoteType.REMOTE,
+        )
+
+    ## a seeker who already has a pin (so no geocoding) and applied to `job`
+    def make_applicant(self, username, job, lat=33.77, lng=-84.39, show_location=True):
+        seeker = User.objects.create_user(username=username, password="pw-123-abc")
+        JobSeekerProfile.objects.create(
+            user=seeker, location="Atlanta, GA", latitude=lat, longitude=lng, show_location=show_location
+        )
+        Application.objects.create(applicant=seeker, job=job)
+        return seeker
+
+    ## only my applicants who share their location end up on my map:
+    ## a hidden location and another recruiter's applicant are both left out
+    def test_pins_respect_privacy_and_ownership(self):
+        self.make_applicant("sam", self.job)
+        self.make_applicant("hidden", self.job, show_location=False)
+        other = User.objects.create_user(username="otto", password="pw-otto-123", role=User.Role.RECRUITER)
+        self.make_applicant("theirs", self.make_job(other))
+
+        self.assertEqual(applicant_pins(self.recruiter), [{"latitude": 33.77, "longitude": -84.39}])
+
+    ## two applicants in Atlanta make one cluster of 2; one in LA is its own cluster
+    def test_nearby_applicants_cluster(self):
+        self.make_applicant("a1", self.job, 33.77, -84.39)
+        self.make_applicant("a2", self.job, 33.78, -84.38)
+        self.make_applicant("la", self.job, 34.05, -118.24)
+
+        counts = sorted(c["count"] for c in applicant_clusters(self.recruiter))
+        self.assertEqual(counts, [1, 2])
+
+    ## the map page is for recruiters; a job seeker gets sent home
+    def test_map_is_recruiter_only(self):
+        User.objects.create_user(username="sid", password="pw-sid-123")
+        self.client.login(username="sid", password="pw-sid-123")
+        self.assertRedirects(self.client.get(reverse("applications:map")), reverse("home"))
