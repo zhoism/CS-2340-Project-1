@@ -9,8 +9,10 @@ class JobForm(forms.ModelForm):
         fields = [
             "title", "company", "description", "skills", "location",
             "remote_type", "salary_min", "salary_max", "salary_period",
-            "visa_sponsorship",
+            "visa_sponsorship", "latitude", "longitude"
         ]
+
+        widgets = {"latitude": forms.HiddenInput(), "longitude": forms.HiddenInput()}
 
     def clean(self): ## rejects a minimum salary that is greater than the maximum
         data = super().clean()
