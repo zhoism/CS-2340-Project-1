@@ -656,7 +656,12 @@ button {
 .compare-actions { white-space: nowrap; }
 .compare-actions a,
 .compare-actions form { margin-right: 6px; }
+.compare-actions button,
+.cart-btn { width: auto; }   /* the global button style is full-width; these sit inline next to Apply */
 
 /* story 19: the applicant count written inside each map circle */
 .leaflet-tooltip.cluster-count { background: none; border: none; box-shadow: none; color: white; font-weight: 700; }
 .leaflet-tooltip.cluster-count::before { display: none; }
+
+/* form field errors (signup) */
+.errorlist { list-style: none; padding: 0; margin: 4px 0 0; color: #dc3545; font-size: 0.9rem; }

@@ -51,6 +51,20 @@ class PageTests(TestCase):
         self.assertEqual(response.status_code, 200)  # re-rendered with errors
         self.assertFalse(User.objects.filter(username="mallory").exists())
 
+    ## passwords that don't match: the page says why and keeps the username they typed
+    def test_signup_shows_field_error(self):
+        response = self.client.post(
+            reverse("signup"),
+            {
+                "username": "bob",
+                "role": "recruiter",
+                "password1": "a-strong-pass-987",
+                "password2": "a-different-pass-987",
+            },
+        )
+        self.assertContains(response, "didn’t match")
+        self.assertContains(response, 'value="bob"')
+
 
 ## story 21: an admin changes a seeker into a recruiter from the users page
 class ManageUsersTests(TestCase):
