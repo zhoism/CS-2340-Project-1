@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from jobs.models import Job
+from .clusters import applicant_clusters
 from .models import Application
 from django.contrib import messages
 
@@ -91,3 +92,15 @@ def update_status(request, id):
             application.save()
             
     return redirect("applications:applicants", job_id=application.job.id)
+
+
+# ---------- story 19: applicant clusters ----------
+
+## map of where this recruiter's applicants are, grouped into clusters (see clusters.py)
+## recruiters only; anyone else goes back to the home page
+@login_required
+def applicant_map(request):
+    if not request.user.is_recruiter:
+        return redirect("home")
+    return render(request, "applications/applicant_map.html", {"clusters": applicant_clusters(request.user)})
+

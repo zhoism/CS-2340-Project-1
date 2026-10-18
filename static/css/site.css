@@ -647,3 +647,6 @@ button {
 .logged-out-home p {
   margin-bottom: 18px;
 }
+/* story 19: the applicant count written inside each map circle */
+.leaflet-tooltip.cluster-count { background: none; border: none; box-shadow: none; color: white; font-weight: 700; }
+.leaflet-tooltip.cluster-count::before { display: none; }

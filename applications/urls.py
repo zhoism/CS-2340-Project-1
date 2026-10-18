@@ -9,4 +9,5 @@ urlpatterns = [
     path("job/<int:job_id>/applicants/", views.applicants, name="applicants"),
     path("my_applications/", views.my_applications, name="my_applications"),
     path("<int:id>/update_status/", views.update_status, name="update_status"),
+    path("map/", views.applicant_map, name="map"),  # story 19
 ]
