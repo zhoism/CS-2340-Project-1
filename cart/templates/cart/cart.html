@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{# Story 10: the seeker's saved jobs side by side. saved / applied_ids come from cart.views.cart #}
+{% block title %}Cart · Job Board{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Cart</h1>
+</div>
+
+{% if saved %}
+  <p class="empty">Compare your saved jobs, then apply to the ones you want.</p>
+  <div class="compare-wrap">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Location</th>
+          <th>Type</th>
+          <th>Pay</th>
+          <th>Visa</th>
+          <th>Skills</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in saved %}
+          {% with job=item.job %}
+          <tr>
+            <td>
+              <a href="{% url 'jobs:detail' job.pk %}"><strong>{{ job.title }}</strong></a><br>
+              {{ job.company }}
+            </td>
+            <td>{{ job.location }}</td>
+            <td>{{ job.get_remote_type_display }}</td>
+            <td>
+              {% if job.salary_min or job.salary_max %}
+                ${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }} {{ job.get_salary_period_display }}
+              {% else %}
+                <span class="empty">Not listed</span>
+              {% endif %}
+            </td>
+            <td>{{ job.visa_sponsorship|yesno:"Yes,No" }}</td>
+            <td>
+              <div class="skills-wrap">
+                {% for skill in job.skill_list %}<span class="skill-pill">{{ skill }}</span>{% endfor %}
+              </div>
+            </td>
+            <td class="compare-actions">
+              {% if job.pk in applied_ids %}
+                <span>Applied</span>
+              {% elif job.status == "closed" %}
+                <span class="empty">Closed</span>
+              {% else %}
+                <a class="btn-success" href="{% url 'applications:apply' job_id=job.pk %}">Apply</a>
+              {% endif %}
+              <form method="post" action="{% url 'cart:remove' job.pk %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="empty">Your cart is empty. Add jobs from a job's page to compare them here.</p>
+  <a class="btn-primary" href="{% url 'jobs:search' %}">Browse jobs</a>
+{% endif %}
+{% endblock %}

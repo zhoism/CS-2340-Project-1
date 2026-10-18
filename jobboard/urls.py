@@ -12,7 +12,8 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),  # signup
     path("profiles/", include("profiles.urls")),  # profiles: any urls with /profiles gets sent to profiles app
     path("jobs/", include("jobs.urls")),  # any url starting /jobs goes to the jobs app
-    path("applications/", include("applications.urls")) # any url starting /applications goes to applications app
+    path("applications/", include("applications.urls")), # any url starting /applications goes to applications app
+    path("cart/", include("cart.urls")),  # story 10: job seeker cart
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) # for pfp images

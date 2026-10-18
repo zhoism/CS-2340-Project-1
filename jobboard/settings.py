@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'profiles',
     'jobs',
     'applications',
+    'cart',
 ]
 
 ## currently added accounts

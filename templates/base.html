@@ -28,6 +28,7 @@
 
         {% if user.role == 'job_seeker' %}
           <a href="{% url 'applications:my_applications' %}">My Applications</a>
+          <a href="{% url 'cart:index' %}">Cart ({{ user.saved_jobs.count }})</a>
         {% endif %}
 
         <!--administrators get a link to job moderation-->
