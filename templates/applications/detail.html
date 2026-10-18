@@ -137,18 +137,20 @@
 </div>
 {% endif %}
 
-<div class="section">
-  <div class="section-header">
-    <h2>Skills</h2>
-  </div>
-  {% if application.applicant.jobseekerprofile.skill_list %}
-    <div class="skills-wrap">
-      {% for skill in application.applicant.jobseekerprofile.skill_list %}
-        <span class="skill-pill">{{ skill }}</span>
-      {% endfor %}
+{% if application.applicant.jobseekerprofile.show_skills %}
+  <div class="section">
+    <div class="section-header">
+      <h2>Skills</h2>
     </div>
-  {% else %}
-    <p class="empty">No skills added yet.</p>
-  {% endif %}
-</div>
+    {% if application.applicant.jobseekerprofile.skill_list %}
+      <div class="skills-wrap">
+        {% for skill in application.applicant.jobseekerprofile.skill_list %}
+          <span class="skill-pill">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">No skills added yet.</p>
+    {% endif %}
+  </div>
+{% endif %}
 {% endblock %}

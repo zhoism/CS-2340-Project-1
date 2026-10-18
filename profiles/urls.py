@@ -22,4 +22,5 @@ urlpatterns = [
     path("project/<int:id>/delete/", views.delete_project, name="delete_project"),
     path("candidates/", views.candidate_search, name="candidate_search"),
     path("candidates/<int:user_id>/email/", views.email_candidate, name="email_candidate"),
+    path("candidates/<int:user_id>/", views.candidate_profile, name="candidate_profile"),
 ]
