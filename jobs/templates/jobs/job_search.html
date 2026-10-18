@@ -19,18 +19,7 @@
 
 <hr class="divider">
 <h2>Map</h2>
-<div class="entry-card">
-  <button type="button" id="locate-btn">Find jobs near me</button>
-  <select id="radius">
-    <option value="10">Within 10 km</option>
-    <option value="25" selected>Within 25 km</option>
-    <option value="50">Within 50 km</option>
-    <option value="100">Within 100 km</option>
-    <option value="0">Show all</option>
-  </select>
-</div>
 <div id="map" style="height: 500px;"></div>
-
 <hr class="divider">
 <h2>Results</h2>
 
@@ -70,40 +59,20 @@
   }).addTo(map);
 
   const markerLayer = L.layerGroup().addTo(map);
-  let userLatLng = null;
-  let userMarker = null;
 
-  function distanceKm(lat1, lng1, lat2, lng2) {
-    const R = 6371, rad = Math.PI / 180;
-    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
-    const a = Math.sin(dLat / 2) ** 2 +
-              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(a));
-  }
-
+  // the server already filtered the jobs, so just draw them all
   function drawMarkers() {
     markerLayer.clearLayers();
-    const radius = parseFloat(document.getElementById('radius').value);
-
     jobs.forEach(job => {
-      if (userLatLng && radius > 0 &&
-          distanceKm(userLatLng.lat, userLatLng.lng, job.lat, job.lng) > radius) {
-        return;
-      }
-
       const marker = L.marker([job.lat, job.lng]).addTo(markerLayer);
 
       const popup = document.createElement('div');
-
       const title = document.createElement('strong');
       title.textContent = job.title;
-
       const company = document.createElement('div');
       company.textContent = job.company;
-
       const details = document.createElement('div');
       details.textContent = job.location + ' · ' + job.remote_type;
-
       const link = document.createElement('a');
       link.href = job.url;
       link.textContent = 'View job';
@@ -113,23 +82,56 @@
     });
   }
 
-  document.getElementById('locate-btn').addEventListener('click', () => {
+  const latField = document.getElementById('id_user_lat');
+  const lngField = document.getElementById('id_user_lng');
+
+    const form = document.getElementById('id_distance').form;
+  const distSelect = document.getElementById('id_distance');
+  const locInput = document.getElementById('id_location');
+
+  form.addEventListener('submit', e => {
+    const needsMyLocation = distSelect.value && !locInput.value.trim();
+
+    if (!needsMyLocation) {
+      // typed location (or no distance): don't send a stale browser location
+      latField.value = '';
+      lngField.value = '';
+      return;
+    }
+
     if (!navigator.geolocation) {
       alert('Geolocation is not supported by your browser.');
       return;
     }
+
+    e.preventDefault();  // pause the submit until we have a location
     navigator.geolocation.getCurrentPosition(pos => {
-      userLatLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      if (userMarker) map.removeLayer(userMarker);
-      userMarker = L.circleMarker([userLatLng.lat, userLatLng.lng], { radius: 8, color: 'red' })
-        .addTo(map).bindPopup('You are here');
-      map.setView([userLatLng.lat, userLatLng.lng], 10);
-      drawMarkers();
-    }, () => alert('Could not get your location. Check your browser permissions.'));
+      latField.value = pos.coords.latitude;
+      lngField.value = pos.coords.longitude;
+      form.submit();     // submit() doesn't re-trigger this listener
+    }, () => alert('Could not get your location. Allow location access, or type a location.'));
   });
 
-  document.getElementById('radius').addEventListener('change', drawMarkers);
+  // after a search with a location, show "you are here" and center on it
+  // after a search with your location, show "you are here"
+  let youAre = null;
+  if (latField.value && lngField.value) {
+    youAre = L.latLng(parseFloat(latField.value), parseFloat(lngField.value));
+    L.circleMarker(youAre, { radius: 8, color: 'red' })
+      .addTo(map).bindPopup('You are here');
+  }
+
   drawMarkers();
+
+  // zoom the map to fit everything that's showing
+  const points = jobs.map(j => L.latLng(j.lat, j.lng));
+  if (youAre) points.push(youAre);
+
+  if (points.length === 1) {
+    map.setView(points[0], 12);
+  } else if (points.length > 1) {
+    map.fitBounds(L.latLngBounds(points), { padding: [40, 40] });
+  }
 </script>
 
 {% endblock %}
