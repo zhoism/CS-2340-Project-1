@@ -3,11 +3,18 @@
 {% block title %}{% if is_edit %}Edit job{% else %}Post a job{% endif %}{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <h1>{% if is_edit %}Edit: {{ job.title }}{% else %}Post a job{% endif %}</h1>
 
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}
+  <button type="button" id="find-btn">Show on map</button>
+  <span id="find-status"></span>
+  <p>The pin appears after you type a location. Click the map or drag the pin to adjust it.</p>
+  <div id="pin-map" style="height: 350px;"></div>
   <button type="submit">{% if is_edit %}Save changes{% else %}Post job{% endif %}</button>
   {% if is_edit %}
     <a href="{% url 'jobs:detail' job.pk %}">Cancel</a>
@@ -15,4 +22,69 @@
     <a href="{% url 'jobs:mine' %}">Cancel</a>
   {% endif %}
 </form>
+
+<script>
+  const latInput = document.getElementById('id_latitude');
+  const lngInput = document.getElementById('id_longitude');
+
+  const pinMap = L.map('pin-map').setView([39.8283, -98.5795], 4);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(pinMap);
+
+  let pin = null;
+
+  function setPin(lat, lng) {
+    if (pin) {
+      pin.setLatLng([lat, lng]);
+    } else {
+      pin = L.marker([lat, lng], { draggable: true }).addTo(pinMap);
+      pin.on('dragend', () => {
+        const p = pin.getLatLng();
+        latInput.value = p.lat.toFixed(6);
+        lngInput.value = p.lng.toFixed(6);
+      });
+    }
+    latInput.value = lat.toFixed(6);
+    lngInput.value = lng.toFixed(6);
+  }
+
+  pinMap.on('click', e => setPin(e.latlng.lat, e.latlng.lng));
+   const locationInput = document.getElementById('id_location');
+  const statusEl = document.getElementById('find-status');
+
+  async function findLocation() {
+    const text = locationInput.value.trim();
+    if (!text) return;
+    statusEl.textContent = 'Searching...';
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q='
+                  + encodeURIComponent(text);
+      const response = await fetch(url);
+      const results = await response.json();
+      if (results.length === 0) {
+        statusEl.textContent = 'Location not found. Click the map to place the pin.';
+        return;
+      }
+      const lat = parseFloat(results[0].lat);
+      const lng = parseFloat(results[0].lon);
+      setPin(lat, lng);
+      pinMap.setView([lat, lng], 14);
+      statusEl.textContent = 'Pin placed. Drag it if it is not exact.';
+    } catch (err) {
+      statusEl.textContent = 'Lookup failed. Click the map to place the pin.';
+    }
+  }
+
+  document.getElementById('find-btn').addEventListener('click', findLocation);
+  locationInput.addEventListener('change', findLocation);
+
+  // editing an existing job: show its saved pin
+  if (latInput.value && lngInput.value) {
+    const lat = parseFloat(latInput.value), lng = parseFloat(lngInput.value);
+    setPin(lat, lng);
+    pinMap.setView([lat, lng], 14);
+  }
+</script>
 {% endblock %}
