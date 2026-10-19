@@ -77,3 +77,26 @@ class ManageUsersTests(TestCase):
 
         seeker.refresh_from_db()
         self.assertEqual(seeker.role, User.Role.RECRUITER)
+
+
+## story 23: CSV export
+class ExportTests(TestCase):
+    def setUp(self):
+        User.objects.create_user(username="ada", password="pw-ada-123", role=User.Role.ADMIN)
+        User.objects.create_user(username="sam", password="pw-sam-123")
+
+    ## an admin downloads users.csv: it's a file, with a header row and every user in it
+    def test_admin_downloads_users_csv(self):
+        self.client.login(username="ada", password="pw-ada-123")
+        response = self.client.get(reverse("export_csv", args=["users"]))
+
+        self.assertEqual(response["Content-Type"], "text/csv")
+        lines = response.content.decode().splitlines()
+        self.assertEqual(lines[0], "id,username,email,role,active,date_joined")
+        self.assertEqual(len(lines), 3)  # header + ada + sam
+
+    ## a job seeker can't download anything
+    def test_seeker_blocked(self):
+        self.client.login(username="sam", password="pw-sam-123")
+        response = self.client.get(reverse("export_csv", args=["users"]))
+        self.assertEqual(response.status_code, 302)  # sent to login

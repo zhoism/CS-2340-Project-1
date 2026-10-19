@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{# Story 23: administrators download the site's data as CSV files. counts come from the export_data view. #}
+{% block title %}Export data{% endblock %}
+
+{% block content %}
+<h1>Export data</h1>
+<p class="empty">Download a table as a CSV file to open in Excel or Google Sheets.</p>
+
+<div class="entry-card">
+  <h2>Users</h2>
+  <p>{{ counts.users }} rows · username, email, role, active, date joined</p>
+  <a class="btn-primary" href="{% url 'export_csv' 'users' %}">Download users.csv</a>
+</div>
+
+<div class="entry-card">
+  <h2>Jobs</h2>
+  <p>{{ counts.jobs }} rows · title, company, location, type, status, recruiter, number of applications</p>
+  <a class="btn-primary" href="{% url 'export_csv' 'jobs' %}">Download jobs.csv</a>
+</div>
+
+<div class="entry-card">
+  <h2>Applications</h2>
+  <p>{{ counts.applications }} rows · job, company, applicant, status, date applied</p>
+  <a class="btn-primary" href="{% url 'export_csv' 'applications' %}">Download applications.csv</a>
+</div>
+{% endblock %}
