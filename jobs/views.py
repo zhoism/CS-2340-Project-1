@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from .forms import JobForm, JobSearchForm
 from .models import Job
 from django.urls import reverse
+from reports.models import Report
 
 def recruiter_required(view):
     """Only logged-in recruiters can see this; everyone else redirected to login."""
@@ -126,6 +127,7 @@ def job_remove(request, pk):
     job = get_object_or_404(Job, pk=pk)
     job.status = Job.Status.REMOVED
     job.save()
+    Report.close_review_reports(job=job, status=Report.Status.ACTION_TAKEN)
 
     messages.success(request, f'Removed "{job.title}".')
     return back_to(request, "jobs:moderate")

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Reports</h1>
+<form method="get">
+    <label for="status">Filter by status:</label>
+    <select name="status" id="status">
+        <option value="" {% if not status %}selected{% endif %}>All reports</option>
+
+        {% for value, label in statuses %}
+            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Filter</button>
+</form>
+
+{% if reports %}
+    <table>
+        <thead>
+            <tr>
+                <th>Report ID</th>
+                <th>Reported Type</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Date Reported</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for report in reports %}
+                <tr>
+                    <td>
+                        <a href="{% url 'reports:detail' report.id %}">
+                            Report #{{ report.id }}
+                        </a>
+                    </td>
+                    <td>
+                        {% if report.reported_job %}
+                            Job: {{ report.reported_job }}
+                        {% elif report.reported_user %}
+                            User: {{ report.reported_user }}
+                        {% endif %}
+                    </td>
+                    <td>{{ report.reason|default:"No reason provided." }}</td>
+                    <td>{{ report.get_status_display }}</td>
+                    <td>{{ report.created_at }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>There are no reports to display.</p>
+    {% endif %}
+
+{% endblock %}

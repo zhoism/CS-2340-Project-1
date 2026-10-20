@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required,user_passes_test
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect, render
 from .forms import ProfileForm, EducationForm, WorkExperienceForm, PrivacySettingsForm, NameForm, ProjectForm, CandidateSearchForm, CandidateEmailForm
@@ -184,7 +184,7 @@ def settings(request):
 def candidate_search(request):
     form = CandidateSearchForm(request.GET or None)
     # Filter base queryset so only job seekers are retrieved
-    candidates = JobSeekerProfile.objects.filter(user__role="job_seeker")
+    candidates = JobSeekerProfile.objects.filter(user__role="job_seeker", user__is_active=True)
 
     if form.is_valid():
         candidates = form.filter_queryset(candidates)
@@ -235,9 +235,17 @@ def email_candidate(request, user_id):
         form = CandidateEmailForm()
     return render(request, "profiles/email_candidate.html", {"form": form, "candidate": candidate})
 
-@recruiter_required
+@login_required
 def candidate_profile(request, user_id):
-    profile = get_object_or_404(
-        JobSeekerProfile, user__id=user_id, user__role=User.Role.JOB_SEEKER, user__is_active=True
-    )
+    viewer = request.user
+    is_admin = viewer.is_superuser or viewer.is_admin_role
+    if not (viewer.is_recruiter or is_admin):
+        raise PermissionDenied
+
+    filters = {"user__id": user_id}
+    if not is_admin:
+        filters["user__role"] = User.Role.JOB_SEEKER
+        filters["user__is_active"] = True
+
+    profile = get_object_or_404(JobSeekerProfile, **filters)
     return render(request, "profiles/view_profile.html", {"profile": profile})

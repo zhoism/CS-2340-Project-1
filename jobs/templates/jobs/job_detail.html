@@ -99,4 +99,12 @@
   {% endif %}
 </div>
 {% endif %}
+
+{% if user.is_authenticated and job.posted_by != user %}
+<div class="rp-report-row">
+  <a href="{% url 'reports:report_job' job.id %}">
+    Report Job
+  </a>
+</div>
+{% endif %}
 {% endblock %}

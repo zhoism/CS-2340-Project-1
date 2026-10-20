@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Report {{ target_type|title }}</h1>
+<p>
+    You are reporting: <strong>{{ target }}</strong>
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit Report</button>
+    <a href="{% if target_type == 'job' %}{% url 'jobs:detail' target.pk %}{% else %}{% url 'profiles:candidate_profile' target.id %}{% endif %}">Cancel</a>
+</form>
+{% endblock %}
