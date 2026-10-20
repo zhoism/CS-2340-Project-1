@@ -15,6 +15,7 @@ from profiles.models import JobSeekerProfile
 
 from .forms import SignUpForm
 from .models import User
+from reports.models import Report
 
 
 class HomeView(TemplateView):
@@ -121,15 +122,30 @@ def update_user(request, pk):
         messages.error(request, "You can't change your own account.")
         return redirect("manage_users")
 
+    was_active = account.is_active
+
     role = request.POST.get("role")
     if role in User.Role.values:
         account.role = role
 
     ## an unchecked checkbox isn't sent at all, so missing means deactivated (can't log in)
-    account.is_active = "is_active" in request.POST
-    account.save()
+    if request.POST.get("action") == "deactivate":
+        account.is_active = False
+    else:
+        account.is_active = "is_active" in request.POST
 
+    account.save()
+    if was_active and not account.is_active:
+        closed = Report.close_review_reports(user=account, status=Report.Status.ACTION_TAKEN)
+        if closed:
+            messages.info(request, str(closed) + " open report(s) on " + str(account.username) + " marked Action Taken.")
+    
     messages.success(request, f"Updated {account.username}.")
+
+
+    report_id = request.POST.get("report_id")
+    if report_id:
+        return redirect("reports:detail", id=report_id)
     return redirect("manage_users")
 
 

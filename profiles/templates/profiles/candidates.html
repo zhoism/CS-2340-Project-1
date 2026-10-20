@@ -16,8 +16,12 @@
 
   <div class="candidate-cards-grid">
     {% for candidate in candidates %}
-      <div class="entry-card">
-        <h3>{{ candidate.user.get_full_name|default:candidate.user.username }}</h3>
+      <div class="entry-card candidate-card">
+        <h3>
+          <a href="{% url 'profiles:candidate_profile' candidate.user.id %}" class="card-link">
+            {{ candidate.user.get_full_name|default:candidate.user.username }}</h3>
+          </a>
+        </h3>
 
         {% if candidate.show_location %}
           <p><strong>Location:</strong> {{ candidate.location|default:"Not specified" }}</p>
