@@ -31,6 +31,10 @@
           <a href="{% url 'cart:index' %}">Cart ({{ user.saved_jobs.count }})</a>
         {% endif %}
 
+        {% if user.is_recruiter or user.is_job_seeker %}
+          <a href="{% url 'messaging:inbox' %}">Messages ({{ unread_message_count }})</a>
+        {% endif %}
+
         <!--administrators get a link to job moderation-->
         {% if user.is_admin_role or user.is_superuser %}<a href="{% url 'jobs:moderate' %}">Moderate</a>{% endif %}
         {% if user.is_admin_role or user.is_superuser %}<a href="{% url 'manage_users' %}">Users</a>{% endif %}

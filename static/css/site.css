@@ -665,3 +665,20 @@ button {
 
 /* form field errors (signup) */
 .errorlist { list-style: none; padding: 0; margin: 4px 0 0; color: #dc3545; font-size: 0.9rem; }
+
+/* story 14: messaging */
+.profile-actions { display: flex; gap: 8px; }
+.conversation-row { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 18px;
+  margin-bottom: 12px; color: var(--ink); text-decoration: none; }
+.conversation-row:hover { border-color: #999; }
+.conversation-main { display: flex; flex-direction: column; min-width: 0; }
+.conversation-preview { color: #888; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conversation-meta { display: flex; align-items: center; gap: 10px; color: #888; font-size: 0.8rem; white-space: nowrap; }
+.unread-badge { background: var(--accent); color: white; border-radius: 999px; padding: 1px 9px; font-weight: 600; }
+.thread { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.message-bubble { max-width: 75%; padding: 10px 14px; border-radius: 12px; }
+.message-bubble small { display: block; margin-top: 4px; font-size: 0.75rem; opacity: 0.7; }
+.message-sent { align-self: flex-end; background: var(--accent); color: white; }
+.message-received { align-self: flex-start; background: #e8e8e8; }
+.message-btn { width: auto; }   /* the global button style is full-width */

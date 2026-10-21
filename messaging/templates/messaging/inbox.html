@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{# Story 14: every conversation the user is in, newest first. conversations comes from messaging.views.inbox #}
+{% block title %}Messages · Job Board{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Messages</h1>
+</div>
+
+{% for convo in conversations %}
+  <a class="conversation-row" href="{% url 'messaging:conversation' convo.other.pk %}">
+    <div class="conversation-main">
+      <strong>{{ convo.other.get_full_name|default:convo.other.username }}</strong>
+      <span class="conversation-preview">
+        {% if convo.last_message.sender_id == user.id %}You: {% endif %}{{ convo.last_message.body|truncatechars:80 }}
+      </span>
+    </div>
+    <div class="conversation-meta">
+      <span>{{ convo.last_message.created_at|date:"M j, g:i A" }}</span>
+      {% if convo.unread %}<span class="unread-badge">{{ convo.unread }}</span>{% endif %}
+    </div>
+  </a>
+{% empty %}
+  {% if user.is_recruiter %}
+    <p class="empty">No messages yet. Message a candidate from their profile to start a conversation.</p>
+    <a class="btn-primary" href="{% url 'profiles:candidate_search' %}">Explore candidates</a>
+  {% else %}
+    <p class="empty">No messages yet. Recruiters can message you once they find your profile.</p>
+  {% endif %}
+{% endfor %}
+{% endblock %}
