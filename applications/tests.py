@@ -42,16 +42,16 @@ class ApplicantMapTests(TestCase):
         other = User.objects.create_user(username="otto", password="pw-otto-123", role=User.Role.RECRUITER)
         self.make_applicant("theirs", self.make_job(other))
 
-        self.assertEqual(applicant_pins(self.recruiter), [{"latitude": 33.77, "longitude": -84.39}])
+        self.assertEqual(applicant_pins(self.recruiter), [{"latitude": 33.77, "longitude": -84.39, "location": "Atlanta, GA"}])
 
-    ## two applicants in Atlanta make one cluster of 2; one in LA is its own cluster
+    ## two applicants around Atlanta make one cluster of 2 (listed first); one in LA is its own cluster
     def test_nearby_applicants_cluster(self):
         self.make_applicant("a1", self.job, 33.77, -84.39)
-        self.make_applicant("a2", self.job, 33.78, -84.38)
+        self.make_applicant("a2", self.job, 33.95, -84.55)   ## Marietta, ~15 miles away
         self.make_applicant("la", self.job, 34.05, -118.24)
 
-        counts = sorted(c["count"] for c in applicant_clusters(self.recruiter))
-        self.assertEqual(counts, [1, 2])
+        counts = [c["count"] for c in applicant_clusters(self.recruiter)]
+        self.assertEqual(counts, [2, 1])
 
     ## the map page is for recruiters; a job seeker gets sent home
     def test_map_is_recruiter_only(self):

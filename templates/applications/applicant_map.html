@@ -13,7 +13,18 @@
   Applicants who hid their location aren't shown.</p>
 
 {% if clusters %}
-  <div id="map" style="height: 500px;"></div>
+  <p><strong>{{ total }}</strong> applicant{{ total|pluralize }} from <strong>{{ clusters|length }}</strong> area{{ clusters|length|pluralize }}</p>
+  <div class="applicant-map-layout">
+    <div id="map"></div>
+    {# biggest areas first; clicking one zooms the map to it #}
+    <ol class="cluster-list">
+      {% for c in clusters %}
+        <li><button type="button" data-index="{{ forloop.counter0 }}">
+          <span>{{ c.label }}</span><span class="status-count">{{ c.count }}</span>
+        </button></li>
+      {% endfor %}
+    </ol>
+  </div>
 {% else %}
   <p class="empty">No applicant locations to show yet.</p>
 {% endif %}
@@ -30,15 +41,30 @@
     }).addTo(map);
 
     // one circle per cluster, bigger for more applicants, labeled with the count
-    const circles = clusters.map(c =>
-      L.circleMarker([c.lat, c.lng], { radius: 10 + 5 * Math.sqrt(c.count), color: '#4d856b', fillColor: '#4d856b', fillOpacity: 0.7 })
+    // the popup is built with textContent because the city name is text a seeker typed
+    const circles = clusters.map(c => {
+      const popup = document.createElement('div');
+      const city = document.createElement('strong');
+      city.textContent = c.label;
+      popup.append(city, document.createElement('br'), c.count + (c.count === 1 ? ' applicant' : ' applicants'));
+
+      return L.circleMarker([c.lat, c.lng], { radius: 14 + 8 * Math.sqrt(c.count), color: 'white', weight: 2, fillColor: '#2f6b4f', fillOpacity: 0.85 })
         .bindTooltip(String(c.count), { permanent: true, direction: 'center', className: 'cluster-count' })
-        .bindPopup(c.count + (c.count === 1 ? ' applicant' : ' applicants'))
-    );
+        .bindPopup(popup);
+    });
 
     // zoom the map so every cluster fits on screen
     const group = L.featureGroup(circles).addTo(map);
     map.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 10 });
+
+    // clicking an area in the list flies the map there and opens its popup
+    document.querySelectorAll('.cluster-list button').forEach(button => {
+      button.addEventListener('click', () => {
+        const circle = circles[button.dataset.index];
+        map.flyTo(circle.getLatLng(), 9);
+        circle.openPopup();
+      });
+    });
   }
 </script>
 {% endblock %}
