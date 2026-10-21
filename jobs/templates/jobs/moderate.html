@@ -1,12 +1,9 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static humanize %}
 {# Story 22: administrators see every job and can moderate: remove or restore it. #}
 {% block title %}Moderate jobs{% endblock %}
 
 {% block content %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
 
 <div class="moderate-page">
   <div class="moderate-header">
@@ -51,7 +48,7 @@
           <span class="listing-label">Salary</span>
           <span class="listing-value">
             {% if job.salary_min or job.salary_max %}
-              ${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }}
+              ${{ job.salary_min|default:"?"|intcomma }} – ${{ job.salary_max|default:"?"|intcomma }}
             {% else %}
               Not listed
             {% endif %}

@@ -69,3 +69,33 @@ class ApplicantMapTests(TestCase):
         response = self.client.post(reverse("applications:apply", args=[self.job.id]))
         self.assertEqual(response.status_code, 404)
         self.assertFalse(Application.objects.exists())
+
+    ## a seeker can open their own application (without the recruiter's email button),
+    ## but another seeker is sent to the job page instead
+    def test_applicant_sees_own_application_only(self):
+        ava = self.make_applicant("ava", self.job)
+        application = Application.objects.get(applicant=ava)
+        url = reverse("applications:detail", args=[application.id])
+
+        self.client.login(username="ava", password="pw-123-abc")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Email Candidate")
+
+        User.objects.create_user(username="bo", password="pw-bo-123")
+        self.client.login(username="bo", password="pw-bo-123")
+        self.assertRedirects(self.client.get(url), reverse("jobs:detail", args=[self.job.id]))
+
+        self.client.login(username="rita", password="pw-rita-123")
+        self.assertContains(self.client.get(url), "Email Candidate")
+
+    ## people who typed the same city get the exact same geocoded point; each still counts,
+    ## and someone who applied to two of my jobs counts once
+    def test_same_city_applicants_all_count(self):
+        self.make_applicant("c1", self.job)
+        self.make_applicant("c2", self.job)
+        c3 = self.make_applicant("c3", self.job)
+        Application.objects.create(applicant=c3, job=self.make_job(self.recruiter))
+
+        self.assertEqual(len(applicant_pins(self.recruiter)), 3)
+        self.assertEqual([c["count"] for c in applicant_clusters(self.recruiter)], [3])

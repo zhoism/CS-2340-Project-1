@@ -6,15 +6,17 @@ from profiles.models import JobSeekerProfile
 def applicant_pins(recruiter):
     ## story 19: one pin per person who applied to this recruiter's jobs: coordinates + the city they typed (no names)
     ## left out: applicants with no pin, and applicants who turned show_location off (privacy, story 5)
+    ## pick the profiles by id first: someone who applied to two of my jobs is still one pin,
+    ## and two people in the same city (same geocoded point) stay two pins
+    applied = JobSeekerProfile.objects.filter(user__applications__job__posted_by=recruiter).values("pk")
     return list(
         JobSeekerProfile.objects
         .filter(
-            user__applications__job__posted_by=recruiter,
+            pk__in=applied,
             show_location=True,
             latitude__isnull=False,
             longitude__isnull=False,
         )
-        .distinct()
         .values("latitude", "longitude", "location")
     )
 

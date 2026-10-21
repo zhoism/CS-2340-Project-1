@@ -24,7 +24,7 @@
     {% endif %}
     {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
     <a class="btn btn-primary" href="{% url 'profiles:edit_education' id=entry.id%}">Edit</a>
-    <a class="btn btn-danger" href="{% url 'profiles:delete_education' id=entry.id%}">Delete</a>
+    <form method="post" action="{% url 'profiles:delete_education' id=entry.id %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-danger delete-btn">Delete</button></form>
   </div>
 {% empty %}
   <p class="empty">No education added yet.</p>
@@ -47,7 +47,7 @@
     {% endif %}
     {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
     <a class="btn btn-primary" href="{% url 'profiles:edit_experience' id=entry.id%}">Edit</a>
-    <a class="btn btn-danger" href="{% url 'profiles:delete_experience' id=entry.id%}">Delete</a>
+    <form method="post" action="{% url 'profiles:delete_experience' id=entry.id %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-danger delete-btn">Delete</button></form>
   </div>
 {% empty %}
   <p class="empty">No work experience added yet.</p>
@@ -68,7 +68,7 @@
     {% if entry.description %}{{ entry.description|linebreaks }}{% endif %}
     {% if entry.link %}<a href="{{ entry.link }}">{{ entry.link }}</a>{% endif %}
     <a class="btn btn-primary" href="{% url 'profiles:edit_project' id=entry.id %}">Edit</a>
-    <a class="btn btn-danger" href="{% url 'profiles:delete_project' id=entry.id %}">Delete</a>
+    <form method="post" action="{% url 'profiles:delete_project' id=entry.id %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-danger delete-btn">Delete</button></form>
   </div>
 {% empty %}
   <p class="empty">No projects added yet.</p>

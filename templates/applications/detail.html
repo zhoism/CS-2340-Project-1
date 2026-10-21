@@ -48,13 +48,16 @@
         <h2>Application</h2>
     </div>
 
-    <p><strong>Position:</strong> {{ application.job.title }}</p>
+    <p><strong>Position:</strong> <a href="{% url 'jobs:detail' application.job.id %}">{{ application.job.title }}</a></p>
     <p><strong>Company:</strong> {{ application.job.company }}</p>
     <p><strong>Email:</strong> {{ application.applicant.email }}</p>
     <p><strong>Status:</strong> {{ application.get_status_display }}</p>
+    {# only the recruiter emails the candidate; the applicant viewing their own application doesn't see this #}
+    {% if application.job.posted_by == user %}
     <a href="{% url 'profiles:email_candidate' application.applicant.id %}" class="btn btn-primary">
         Email Candidate
     </a>
+    {% endif %}
 
     {% if application.additional_info %}
         <h3>Additional Information</h3>
