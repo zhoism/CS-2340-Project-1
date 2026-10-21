@@ -1,10 +1,10 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from profiles.models import JobSeekerProfile
 
 
 def applicant_pins(recruiter):
-    ## story 19: one pin per person who applied to this recruiter's jobs, coordinates only (no names)
+    ## story 19: one pin per person who applied to this recruiter's jobs: coordinates + the city they typed (no names)
     ## left out: applicants with no pin, and applicants who turned show_location off (privacy, story 5)
     return list(
         JobSeekerProfile.objects
@@ -15,24 +15,27 @@ def applicant_pins(recruiter):
             longitude__isnull=False,
         )
         .distinct()
-        .values("latitude", "longitude")
+        .values("latitude", "longitude", "location")
     )
 
 
 ## story 19: groups the pins into clusters so the map shows "12 applicants here" instead of 12 dots
-## pins are grouped by rounding to 1 decimal place (a grid of roughly 7-mile squares)
-## each cluster sits at the average position of its pins, with how many applicants are in it
+## pins are grouped by rounding to the nearest half degree (a grid of roughly 35-mile squares, about one metro area)
+## each cluster sits at the average position of its pins, named after the city most of them typed, biggest first
 def applicant_clusters(recruiter):
     groups = defaultdict(list)
     for pin in applicant_pins(recruiter):
-        cell = (round(pin["latitude"], 1), round(pin["longitude"], 1))
+        cell = (round(pin["latitude"] * 2) / 2, round(pin["longitude"] * 2) / 2)
         groups[cell].append(pin)
 
-    return [
+    clusters = [
         {
             "lat": sum(p["latitude"] for p in pins) / len(pins),
             "lng": sum(p["longitude"] for p in pins) / len(pins),
             "count": len(pins),
+            "label": Counter(p["location"] for p in pins).most_common(1)[0][0],
         }
         for pins in groups.values()
     ]
+    clusters.sort(key=lambda c: c["count"], reverse=True)
+    return clusters

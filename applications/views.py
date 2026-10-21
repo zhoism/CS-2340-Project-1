@@ -103,5 +103,7 @@ def update_status(request, id):
 def applicant_map(request):
     if not request.user.is_recruiter:
         return redirect("home")
-    return render(request, "applications/applicant_map.html", {"clusters": applicant_clusters(request.user)})
+    clusters = applicant_clusters(request.user)
+    total = sum(c["count"] for c in clusters)
+    return render(request, "applications/applicant_map.html", {"clusters": clusters, "total": total})
 
