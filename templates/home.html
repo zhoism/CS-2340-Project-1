@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 {% block title %}Home · Job Board{% endblock %}
 
 {% block content %}
@@ -32,7 +33,7 @@
           <div class="home-job-info">
             <span class="home-label">SALARY</span>
             {% if job.salary_min and job.salary_max %}
-              <span>${{ job.salary_min }} - ${{ job.salary_max }}</span>
+              <span>${{ job.salary_min|intcomma }} - ${{ job.salary_max|intcomma }}</span>
             {% else %}
               <span>Not specified</span>
             {% endif %}

@@ -26,7 +26,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure--%q*lho(jnu+9+n7=@t^nt$ovp&-6dyxyqx_-t*ptp__(u-x0='
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+## the live site sets DJANGO_DEBUG=0 in its WSGI file so error pages don't show our code
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.pythonanywhere.com']
 
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',  ## intcomma: $100,000 instead of $100000
     'accounts',
     'profiles',
     'jobs',

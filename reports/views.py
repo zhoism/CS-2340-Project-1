@@ -98,7 +98,7 @@ def report_user(request, user_id):
     user = get_object_or_404(User, id=user_id)
     if user == request.user:
         messages.error(request, "You cannot report your own account.")
-        return redirect("profiles:view", user.id)
+        return redirect("profiles:view")
     if _already_reported(request.user, user=user):
         messages.info(request, "You've already reported this user.")
         return redirect("profiles:candidate_profile", user.id)

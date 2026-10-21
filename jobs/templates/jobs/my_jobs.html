@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 {# A recruiter's own postings. jobs comes from the my_jobs view. #}
 {% block title %}My postings{% endblock %}
 
@@ -23,7 +24,7 @@
     <div class="job-info">
       <span class="job-label">SALARY</span>
       {% if job.salary_min and job.salary_max %}
-        <span>${{ job.salary_min }} - ${{ job.salary_max }} {{ job.get_salary_period_display }}</span>
+        <span>${{ job.salary_min|intcomma }} - ${{ job.salary_max|intcomma }} {{ job.get_salary_period_display }}</span>
       {% else %}
         <span>Not specified</span>
       {% endif %}
