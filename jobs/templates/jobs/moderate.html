@@ -1,41 +1,87 @@
 {% extends "base.html" %}
-{# Story 22: administrators see every job and can remove or restore it. #}
+{% load static %}
+{# Story 22: administrators see every job and can moderate: remove or restore it. #}
 {% block title %}Moderate jobs{% endblock %}
 
 {% block content %}
-<h1>Moderate job posts</h1>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
 
-<!--filter by status; ?status=... in the url is read by the moderate_jobs view-->
-<p>
-  Show:
-  <a href="{% url 'jobs:moderate' %}">All</a>
-  {% for value, label in statuses %}
-    · <a href="?status={{ value }}">{{ label }}</a>
-  {% endfor %}
-</p>
-{% if status %}<p>Showing: {{ status }}</p>{% endif %}
+<div class="moderate-page">
+  <div class="moderate-header">
+    <h1>Moderate Job Listings</h1>
 
-{% for job in jobs %}
-  <div class="entry-card">
-    <h2><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h2>
-    <p>{{ job.company }} · posted by {{ job.posted_by.username }} on {{ job.created_at|date:"M j, Y" }}</p>
-    <p>Status: <strong>{{ job.get_status_display }}</strong></p>
-
-    {% if job.status == "removed" %}
-      <form method="post" action="{% url 'jobs:restore' job.pk %}" class="inline">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit">Restore</button>
-      </form>
-    {% else %}
-      <form method="post" action="{% url 'jobs:remove' job.pk %}" class="inline">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit">Remove</button>
-      </form>
-    {% endif %}
+    {# Filter dropdown: ?status=... in the url is read by the moderate_jobs view #}
+    <details class="filter-dropdown">
+      <summary>
+        {% if status %}
+          {% for value, label in statuses %}{% if value == status %}{{ label }}{% endif %}{% endfor %}
+        {% else %}
+          Filter
+        {% endif %}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </summary>
+      <div class="filter-menu">
+        <a href="{% url 'jobs:moderate' %}" {% if not status %}aria-current="true"{% endif %}>All</a>
+        {% for value, label in statuses %}
+          <a href="?status={{ value }}" {% if status == value %}aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </div>
+    </details>
   </div>
-{% empty %}
-  <p class="empty">No jobs{% if status %} with this status{% endif %}.</p>
-{% endfor %}
+
+  <ul class="listing-list">
+    {% for job in jobs %}
+      <li class="listing-row{% if job.status == 'removed' %} is-removed{% endif %}">
+        <div class="listing-cell">
+          <a href="{% url 'jobs:detail' job.pk %}" class="listing-title">{{ job.title }}</a>
+          <span class="listing-label">{{ job.company }}</span>
+        </div>
+
+        <div class="listing-cell">
+          <span class="listing-label">Location</span>
+          <span class="listing-value">{{ job.location|default:"—" }}</span>
+        </div>
+
+        <div class="listing-cell">
+          <span class="listing-label">Salary</span>
+          <span class="listing-value">
+            {% if job.salary_min or job.salary_max %}
+              ${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }}
+            {% else %}
+              Not listed
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="listing-cell{% if job.status == 'active' %} is-blank{% endif %}">
+          {% if job.status != "active" %}
+            <span class="listing-label">Status</span>
+            <span class="listing-value">{{ job.get_status_display }}</span>
+          {% endif %}
+        </div>
+
+        {% if job.status == "removed" %}
+          <form method="post" action="{% url 'jobs:restore' job.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="listing-btn listing-btn--restore">Restore</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'jobs:remove' job.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="listing-btn listing-btn--remove">Remove</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="listing-empty">No jobs{% if status %} with this status{% endif %}.</li>
+    {% endfor %}
+  </ul>
+</div>
 {% endblock %}
