@@ -13,10 +13,15 @@
       <h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1>
       {% if request.user == profile.user %}
         <a href="{% url 'profiles:edit' %}" class="edit-profile-icon" title="Edit profile">&#9998;</a>
-      {% elif request.user.is_recruiter %}
-        <a href="{% url 'profiles:email_candidate' profile.user_id %}" class="view-profile-btn">
-          Email Candidate
-        </a>
+            {% elif request.user.is_recruiter %}
+        <div class="profile-actions">
+          <a href="{% url 'messaging:conversation' profile.user_id %}" class="view-profile-btn">
+            Message Candidate
+          </a>
+          <a href="{% url 'profiles:email_candidate' profile.user_id %}" class="view-profile-btn">
+            Email Candidate
+          </a>
+        </div>
       {% endif %}
     </div>
     {% if request.user == profile.user or profile.show_headline %}

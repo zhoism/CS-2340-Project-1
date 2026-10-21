@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{# Story 14: one conversation. other / thread / form come from messaging.views.conversation #}
+{% block title %}Messages with {{ other.username }} · Job Board{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>{{ other.get_full_name|default:other.username }}</h1>
+  <div>
+    {% if user.is_recruiter and other.is_active %}
+      <a href="{% url 'profiles:candidate_profile' other.pk %}">View profile</a> |
+    {% endif %}
+    <a href="{% url 'messaging:inbox' %}">All messages</a>
+  </div>
+</div>
+
+<div class="thread">
+  {% for msg in thread %}
+    <div class="message-bubble {% if msg.sender_id == user.id %}message-sent{% else %}message-received{% endif %}">
+      {{ msg.body|linebreaksbr }}
+      <small>{{ msg.created_at|date:"M j, g:i A" }}</small>
+    </div>
+  {% empty %}
+    <p class="empty">No messages yet. Write the first one below.</p>
+  {% endfor %}
+</div>
+
+{% if other.is_active %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-primary message-btn">Send</button>
+  </form>
+{% else %}
+  <p class="empty">This account is deactivated, so you can't send new messages.</p>
+{% endif %}
+{% endblock %}

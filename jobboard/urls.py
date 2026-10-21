@@ -15,6 +15,7 @@ urlpatterns = [
     path("applications/", include("applications.urls")), # any url starting /applications goes to applications app
     path("cart/", include("cart.urls")),  # story 10: job seeker cart
     path("reports/", include("reports.urls")), # story 24: reports
+    path("messaging/", include("messaging.urls")), # story 14: messaging
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) # for pfp images
