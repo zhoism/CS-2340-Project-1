@@ -12,6 +12,7 @@ from django.views.generic import TemplateView
 from applications.models import Application
 from jobs.models import Job
 from profiles.models import JobSeekerProfile
+from saved_searches.views import new_matches
 
 from .forms import SignUpForm
 from .models import User
@@ -82,6 +83,15 @@ class HomeView(TemplateView):
                         })
                 recommendations.sort(key=lambda rec: rec["score"], reverse=True)
                 context["candidate_recommendations"] = recommendations[:3]
+
+                
+                ## story 16: saved searches that have candidates the recruiter hasn't been shown yet
+                alerts = []
+                for search in self.request.user.saved_searches.all():
+                    new_count = new_matches(search).count()
+                    if new_count:
+                        alerts.append({"search": search, "new_count": new_count})
+                context["saved_search_alerts"] = alerts
         return context
 
 

@@ -52,6 +52,28 @@
         <a href="{% url 'profiles:candidate_search' %}">Explore Candidates →</a>
       </div>
 
+      {% if saved_search_alerts %}
+        <h3>New candidates for your saved searches</h3>
+
+        {% for alert in saved_search_alerts %}
+          <div class="candidate-row">
+            <div class="candidate-name">
+              <span>{{ alert.search.name }}</span>
+              <small>SAVED SEARCH</small>
+            </div>
+
+            <div class="candidate-education">
+              <small>NEW MATCHES</small>
+              <span>{{ alert.new_count }}</span>
+            </div>
+
+            <a class="view-profile-btn" href="{% url 'saved_searches:run' alert.search.pk %}">
+              View Candidates
+            </a>
+          </div>
+        {% endfor %}
+      {% endif %}
+
       <h3>Recommended Job Candidates</h3>
 
       
