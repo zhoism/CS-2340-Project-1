@@ -1,25 +1,7 @@
 {% extends "base.html" %}
 {% load humanize %}
 {# One job, visible to any logged-in user. job comes from the job_detail view. #}
-{% block title %}{{ job.title }}{% if can_moderate %}
-<div class="section">
-  <h2>Moderation</h2>
-  {% if job.status == "removed" %}
-    <form method="post" action="{% url 'jobs:restore' job.pk %}" class="inline">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit">Restore this job</button>
-    </form>
-  {% else %}
-    <form method="post" action="{% url 'jobs:remove' job.pk %}" class="inline">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit">Remove this job</button>
-    </form>
-  {% endif %}
-</div>
-{% endif %}
-{% endblock %}
+{% block title %}{{ job.title }}{% endblock %}
 
 {% block content %}
 <div class="section-header">
@@ -27,6 +9,34 @@
   {% if job.posted_by == user %}
     <a href="{% url 'jobs:edit' job.pk %}" title="Edit">&#9998; Edit</a>
   {% endif %}
+
+  {# Report / cart / apply buttons sit beside the title, like the Individual Job wireflow #}
+  <div class="job-actions">
+    {% if user.is_authenticated and job.posted_by != user %}
+      <a href="{% url 'reports:report_job' job.id %}" class="job-action-btn">Report Job</a>
+    {% endif %}
+
+    {% if user.is_job_seeker %}
+      {# story 10: save to cart to compare before applying #}
+      {% if in_cart %}
+        <a href="{% url 'cart:index' %}" class="job-action-btn">In cart</a>
+      {% elif job.status == "active" %}
+        <form method="post" action="{% url 'cart:add' job.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="job-action-btn">Add to cart</button>
+        </form>
+      {% endif %}
+
+      {% if already_applied %}
+        <span class="job-action-status">Applied</span>
+      {% elif job.status != "active" %}
+        <span class="job-action-status">No longer accepting applications</span>
+      {% else %}
+        <a href="{% url 'applications:apply' job_id=job.id %}" class="job-action-btn">Apply</a>
+      {% endif %}
+    {% endif %}
+  </div>
 </div>
 {% if job.status == "removed" %}
   <p class="messages"><strong>This posting was removed by a moderator and is hidden from job seekers.</strong></p>
@@ -61,29 +71,6 @@
   <div class="entry-card">{{ job.description|linebreaks }}</div>
 </div>
 
-{% if user.is_job_seeker %}
-  {% if already_applied %}
-    <span>Applied</span>
-  {% elif job.status != "active" %}
-    <span>No longer accepting applications</span>
-  {% else %}
-    <a href="{% url 'applications:apply' job_id=job.id %}">
-      Apply
-    </a>
-  {% endif %}
-
-  {# story 10: save to cart to compare before applying #}
-  {% if in_cart %}
-    · <a href="{% url 'cart:index' %}">In cart</a>
-  {% elif job.status == "active" %}
-    <form method="post" action="{% url 'cart:add' job.pk %}" class="inline">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" class="btn-primary cart-btn">Add to cart</button>
-    </form>
-  {% endif %}
-{% endif %}
-
 {% if can_moderate %}
 <div class="section">
   <h2>Moderation</h2>
@@ -100,14 +87,6 @@
       <button type="submit">Remove this job</button>
     </form>
   {% endif %}
-</div>
-{% endif %}
-
-{% if user.is_authenticated and job.posted_by != user %}
-<div class="rp-report-row">
-  <a href="{% url 'reports:report_job' job.id %}">
-    Report Job
-  </a>
 </div>
 {% endif %}
 {% endblock %}

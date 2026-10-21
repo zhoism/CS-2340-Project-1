@@ -10,39 +10,55 @@
   <h1>Search Jobs</h1>
 </div>
 
-<div class="entry-card">
-  <form method="get" action="{% url 'jobs:search' %}">
-    {{ form.as_p }}
-    <button type="submit">Search</button>
-    <a href="{% url 'jobs:search' %}">Clear Filters</a>
-  </form>
+{# Layout follows the Jobs wireflow: outlined search panel, outlined map, then job cards #}
+<form method="get" action="{% url 'jobs:search' %}" class="search-panel">
+  {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+  <div class="search-field">{{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}</div>
+  <div class="search-field">{{ form.skills.label_tag }}{{ form.skills }}{{ form.skills.errors }}</div>
+  <div class="search-field">{{ form.location.label_tag }}{{ form.location }}{{ form.location.errors }}</div>
+  <div class="search-field">{{ form.salary_min.label_tag }}{{ form.salary_min }}{{ form.salary_min.errors }}</div>
+
+  <div class="search-row">
+    <div class="search-field">{{ form.remote_type.label_tag }}{{ form.remote_type }}{{ form.remote_type.errors }}</div>
+    <div class="search-field">{{ form.distance.label_tag }}{{ form.distance }}{{ form.distance.errors }}</div>
+    <div class="search-field search-check">{{ form.visa_sponsorship.label_tag }}{{ form.visa_sponsorship }}</div>
+  </div>
+
+  <button type="submit">Search</button>
+  <a href="{% url 'jobs:search' %}" class="search-clear">Clear Filters</a>
+</form>
+
+<h2>Map</h2>
+<div class="map-frame">
+  <div id="map" style="height: 500px;"></div>
 </div>
 
-<hr class="divider">
-<h2>Map</h2>
-<div id="map" style="height: 500px;"></div>
-<hr class="divider">
 <h2>Results</h2>
 
 {% for job in jobs %}
-  <div class="entry-card">
-    <h2><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h2>
-    <p><strong>{{ job.company }}</strong> · {{ job.location }} · {{ job.get_remote_type_display }}</p>
+  <div class="job-listing clickable-card">
+    <div class="job-role">
+      <a href="{% url 'jobs:detail' job.pk %}" class="card-link">{{ job.title }}</a>
+      <span>{{ job.company }}</span>
+    </div>
 
-    {% if job.salary_min or job.salary_max %}
-      <p>Pay: ${{ job.salary_min|default:"?"|intcomma }} – ${{ job.salary_max|default:"?"|intcomma }} {{ job.get_salary_period_display }}</p>
-    {% endif %}
+    <div class="job-info">
+      <span class="job-label">Location</span>
+      <span>{{ job.location }}{% if job.location != job.get_remote_type_display %} · {{ job.get_remote_type_display }}{% endif %}</span>
+    </div>
 
-    {% if job.skill_list %}
-      <div class="skills-wrap">
-        {% for skill in job.skill_list %}
-          <span class="skill-pill">{{ skill }}</span>
-        {% endfor %}
-      </div>
-    {% endif %}
+    <div class="job-info">
+      <span class="job-label">Salary</span>
+      {% if job.salary_min or job.salary_max %}
+        <span>${{ job.salary_min|default:"?"|intcomma }} – ${{ job.salary_max|default:"?"|intcomma }} {{ job.get_salary_period_display }}</span>
+      {% else %}
+        <span>Not listed</span>
+      {% endif %}
+    </div>
 
-    {% if job.visa_sponsorship %}
-      <p><em>Provides Visa Sponsorship</em></p>
+    {% if user.is_job_seeker %}
+      <a href="{% url 'applications:apply' job_id=job.id %}" class="manage-btn">Apply</a>
     {% endif %}
   </div>
 {% empty %}

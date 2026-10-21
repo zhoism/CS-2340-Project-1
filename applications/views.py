@@ -38,7 +38,8 @@ def apply(request, job_id):
 def application_detail(request, id):
     application = get_object_or_404(Application, id=id)
 
-    if application.job.posted_by != request.user:
+    ## the job's recruiter and the applicant themself can see it; anyone else goes to the job page
+    if request.user not in (application.job.posted_by, application.applicant):
         return redirect("jobs:detail", pk=application.job.id)
 
     return render(

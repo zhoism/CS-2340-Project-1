@@ -63,16 +63,10 @@ def add_education(request):
             entry = form.save(commit=False)
             entry.profile = profile
             entry.save()
-            return redirect("profiles:edit")
-    else:
-        form = EducationForm()
-    return render(request, "profiles/edit_profile.html", {
-        "form": ProfileForm(instance=profile),
-        "education_entries": profile.education_entries.all(),
-        "work_entries": profile.work_entries.all(),
-        "education_form": form,
-        "experience_form": EducationForm(),
-    })
+        else:
+            ## say why instead of re-rendering the edit page with half its context
+            messages.error(request, "Education not saved: " + " ".join(e for errs in form.errors.values() for e in errs))
+    return redirect("profiles:edit")
 
 @login_required
 def add_experience(request):
@@ -83,16 +77,11 @@ def add_experience(request):
             entry = form.save(commit=False)
             entry.profile = profile
             entry.save()
-            return redirect("profiles:edit")
-    else:
-        form = WorkExperienceForm()
-    return render(request, "profiles/edit_profile.html", {
-        "form": ProfileForm(instance=profile),
-        "education_entries": profile.education_entries.all(),
-        "work_entries": profile.work_entries.all(),
-        "education_form": EducationForm(),
-        "experience_form": form,
-    })
+        else:
+            ## say why instead of re-rendering the edit page with half its context
+            messages.error(request, "Experience not saved: " + " ".join(e for errs in form.errors.values() for e in errs))
+    return redirect("profiles:edit")
+
 @login_required
 def add_project(request):
     profile, created = JobSeekerProfile.objects.get_or_create(user=request.user)
@@ -102,13 +91,14 @@ def add_project(request):
             entry = form.save(commit=False)
             entry.profile = profile
             entry.save()
-            return redirect("profiles:edit")
-    else:
-        form = ProjectForm()
+        else:
+            ## say why instead of re-rendering the edit page with half its context
+            messages.error(request, "Project not saved: " + " ".join(e for errs in form.errors.values() for e in errs))
     return redirect("profiles:edit")
 
 # Delete and edit specific educations and experiences
 @login_required
+@require_http_methods(["POST"])
 def delete_education(request, id):
     education = get_object_or_404(Education, pk=id, profile__user=request.user)
     education.delete()
@@ -127,6 +117,7 @@ def edit_education(request, id):
     return render(request, "profiles/edit_education.html", {"form": form})
 
 @login_required
+@require_http_methods(["POST"])
 def delete_experience(request, id):
     experience = get_object_or_404(WorkExperience, id=id, profile__user=request.user)
     experience.delete()
@@ -142,7 +133,7 @@ def edit_experience(request, id):
             return redirect("profiles:edit")
     else:
         form = WorkExperienceForm(instance=experience)
-    return render(request, "profiles/edit_education.html", {"form": form})
+    return render(request, "profiles/edit_experience.html", {"form": form})
 
 @login_required
 def edit_project(request, id):
@@ -157,6 +148,7 @@ def edit_project(request, id):
     return render(request, "profiles/edit_project.html", {"form": form})
 
 @login_required
+@require_http_methods(["POST"])
 def delete_project(request, id):
     project = get_object_or_404(Project, pk=id, profile__user=request.user)
     project.delete()

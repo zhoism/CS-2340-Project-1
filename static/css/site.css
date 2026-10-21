@@ -1,10 +1,33 @@
-/* Placeholder styling, WILL BE EDITED later */
-:root { --ink: #1f2937; --accent: #2563eb; --bg: #f9fafb; }
-body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+/* Brand tokens from the "Job Search Style Guide" in the Figma wireflows */
+:root {
+  --primary: #2663eb;
+  --primary-light: #6eb9ff;
+  --secondary-blue: #e1f5ff;
+  --secondary-pink: #ffd7d7;
+  --secondary-yellow: #fbf9d6;
+  --grey-1: #e8e7e7;   /* buttons */
+  --grey-2: #e2e2e2;
+  --grey-3: #ababab;   /* card borders */
+  --outline: #6c6c6c;  /* fields and dropdowns */
+  --text: #1c1c1c;
+  --text-muted: #6b6b6b;
+  --radius: 15px;      /* fields, buttons, cards */
+  --radius-pill: 30px; /* dropdowns and skills */
+  --font-body: "Source Sans 3", system-ui, sans-serif;
+  --font-caption: "Intel One Mono", ui-monospace, monospace;
+  /* older names still used below */
+  --ink: var(--text); --accent: var(--primary); --bg: #ffffff;
+}
+body { margin: 0; font-family: var(--font-body); font-size: 15px; color: var(--ink); background: var(--bg); }
+h1 { font-size: 36px; font-weight: 700; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 22px; font-weight: 400; }
+a { color: var(--primary); }
 .site-header { display: flex; justify-content: space-between; align-items: center;
-  padding: 0.75rem 1.5rem; background: white; border-bottom: 1px solid #e5e7eb; }
+  padding: 0.75rem 1.5rem; background: white; border-bottom: 1px solid #e5e7eb;
+  font-family: system-ui, sans-serif; font-size: 16px; }   /* the nav keeps its original font, not the page's 15px Source Sans */
 .site-header nav { display: flex; gap: 1rem; align-items: center; }
-.site-header a { color: var(--accent); text-decoration: none; }
+.site-header a { color: #2563eb; text-decoration: none; }
 .brand { font-weight: 700; font-size: 1.25rem; }
 .whoami { color: #6b7280; }
 .inline { display: inline; }
@@ -24,7 +47,7 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
   text-decoration: none;
   color: #333;
   font-size: 1.2rem;
-  margin-left: 600px;
+  margin-left: auto;   /* push the edit icon right without squeezing the name */
 }
 .profile-header {
   display: flex;
@@ -88,8 +111,9 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
 }
 
 .entry-card {
-  background: #e8e8e8;
-  border-radius: 8px;
+  background: white;   /* white + outline like the other brand cards, so grey buttons inside stay visible */
+  border: 1px solid var(--grey-3);
+  border-radius: var(--radius);
   padding: 16px;
   margin-bottom: 15px;
 }
@@ -101,8 +125,8 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
 }
 
 .skill-pill {
-  background: #e0e0e0;
-  border-radius: 999px;
+  background: var(--grey-2);
+  border-radius: var(--radius-pill);
   padding: 6px 16px;
   font-size: 0.9rem;
 }
@@ -146,8 +170,8 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
   right: 0;
   top: 40px;
   background: var(--surface-2, white);
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border: 1px solid var(--grey-2);
+  border-radius: var(--radius);
   min-width: 140px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   flex-direction: column;
@@ -172,21 +196,31 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
 
 .nav-dropdown-menu a:hover,
 .nav-dropdown-logout:hover {
-  background: #f5f5f5;
+  background: var(--secondary-blue);
 }
 
 /*login and sign up*/
 * {
   box-sizing: border-box;
 }
+/* Log In / Sign Up card, from the Figma frames: white, thin outline, 17px text, 44px fields */
 .login{
-  max-width: 400px;
-  margin: 0 auto;
-  border-radius: 5%;
-  background-color: #E2E2E2;
-  padding: 50px 50px;
-  align-items: center;
+  max-width: 446px;
+  margin: 60px auto;
+  border: 0.5px solid var(--outline);
+  border-radius: var(--radius);
+  background-color: white;
+  padding: 30px;
+  font-size: 17px;
 }
+.login h1 { margin: 0; }
+.login h1 + p { margin: 0 0 20px; }
+.login a { color: black; text-decoration: underline; }
+.login .form-group { margin-bottom: 10px; }
+.login label { margin-bottom: 8px; font-weight: 500; }
+.login input, .login select { height: 44px; padding: 0 12px; border-radius: var(--radius); }
+.login .forgot-password { display: inline-block; margin-bottom: 10px; }
+.login button { margin-top: 10px; padding: 10px; background-color: var(--grey-2); }
 
 .form-group {
   display: block;
@@ -198,19 +232,24 @@ label {
   margin-bottom: 6px;
 }
 
-input, select {
+input, select, textarea {
   width: 100%;
   padding: 12px;
-  background-color: #a7a4a4;
-  border: none;
-  border-radius: 8px;
+  font: inherit;
+  background-color: white;
+  border: 0.5px solid var(--outline);
+  border-radius: var(--radius);
 }
+select { border-radius: var(--radius-pill); }
+input[type="checkbox"], input[type="radio"] { width: auto; }
 button {
   width: 100%;
   padding: 12px;
-  background-color: #bababa;
+  font: inherit;
+  color: black;
+  background-color: var(--grey-1);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius);
   cursor: pointer;
   margin-top: 8px;
   
@@ -235,43 +274,43 @@ button {
 
 
 .btn-success {
-    background-color: #4d856b;
-    color: white;
+    background-color: var(--secondary-blue);
+    color: black;
     border: none;
     padding: 10px 18px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     cursor: pointer;
 }
 
 .btn-success:hover {
-    background-color: #157347;
+    background-color: #cfe5fc;
 }
 .btn-primary {
-    background-color: #9ea7ae;
-    color: white;
+    background-color: var(--grey-1);
+    color: black;
     border: none;
     padding: 8px 14px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     text-decoration: none;
     cursor: pointer;
 }
 
 .btn-primary:hover {
-    background-color: #5a6268;
+    background-color: #d8d8d8;
 }
 
 .btn-danger {
-    background-color: #dc3545;
-    color: white;
+    background-color: var(--secondary-pink);
+    color: black;
     border: none;
     padding: 8px 14px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     text-decoration: none;
     cursor: pointer;
 }
 
 .btn-danger:hover {
-    background-color: #bb2d3b;
+    background-color: #f0c3c0;
 }
 
 /* Applications list (job seeker)*/
@@ -286,8 +325,8 @@ button {
   align-items: center;
   gap: 18px;
   background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border: 1px solid var(--grey-3);
+  border-radius: var(--radius);
   padding: 16px 18px;
 }
 
@@ -298,7 +337,8 @@ button {
 
 .application-row-main h3 {
   margin: 0 0 2px;
-  font-size: 1rem;
+  font-size: 17px;
+  font-weight: 400;
 }
 
 .application-row-main h3 a {
@@ -311,21 +351,27 @@ button {
 }
 
 .application-row-company {
-  color: #888;
-  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-family: var(--font-caption);
+  font-size: 13px;
+  text-transform: uppercase;
 }
 
 .application-row-meta {
   display: flex;
   gap: 32px;
-  font-size: 0.8rem;
-  color: #888;
+  font-family: var(--font-caption);
+  font-size: 13px;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .application-row-meta div span {
   display: block;
   color: var(--ink);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: 17px;
+  text-transform: none;
   margin-top: 2px;
 }
 
@@ -345,8 +391,8 @@ button {
 
 .job-pill {
   display: inline-block;
-  background: #e0e0e0;
-  border-radius: 999px;
+  background: var(--grey-2);
+  border-radius: var(--radius-pill);
   padding: 6px 16px;
   font-weight: 600;
   font-size: 0.9rem;
@@ -360,8 +406,8 @@ button {
 }
 
 .status-column {
-  background: #f3f3f3;
-  border-radius: 10px;
+  background: var(--grey-1);
+  border-radius: var(--radius);
   padding: 12px;
 }
 
@@ -386,8 +432,8 @@ button {
 
 .applicant-card {
   background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border: 1px solid var(--grey-3);
+  border-radius: var(--radius);
   padding: 12px;
   margin-bottom: 10px;
 }
@@ -448,8 +494,8 @@ button {
   align-items: center;
   gap: 24px;
   background: white;
-  border: 1px solid #999;
-  border-radius: 14px;
+  border: 1px solid var(--grey-3);
+  border-radius: var(--radius);
   padding: 10px 12px;
   margin-bottom: 10px;
 }
@@ -463,31 +509,35 @@ button {
 .job-role a {
   color: #111;
   text-decoration: none;
-  font-weight: 500;
+  font-size: 17px;
 }
 
 .job-role span {
-  font-size: 0.7rem;
+  font-family: var(--font-caption);
+  font-size: 15px;
   margin-top: 4px;
   text-transform: uppercase;
 }
 
 .job-info {
-  font-size: 0.9rem;
+  font-size: 17px;
 }
 
 .job-label {
-  font-size: 0.68rem;
+  font-family: var(--font-caption);
+  text-transform: uppercase;
+  font-size: 15px;
   margin-bottom: 3px;
   letter-spacing: 0.05em;
 }
 
 .manage-btn {
-  background: #e8e8e8;
+  font-size: 17px;
+  background: var(--grey-1);
   color: #111;
   text-decoration: none;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   white-space: nowrap;
 }
 
@@ -506,11 +556,11 @@ button {
 }
 
 .create-job-btn {
-  background: #e8e8e8;
+  background: var(--grey-1);
   color: #111;
   text-decoration: none;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--radius);
 }
 
 .create-job-btn:hover {
@@ -535,12 +585,12 @@ button {
 
 .home-actions a {
   flex: 1;
-  background: #e8e8e8;
+  background: var(--grey-1);
   color: #111;
   text-align: center;
   text-decoration: none;
   padding: 10px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-weight: 600;
 }
 
@@ -554,14 +604,14 @@ button {
 
 .home-job {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-columns: 1.2fr 1fr 1fr auto;
   align-items: center;
   gap: 16px;
   background: white;
-  border: 1px solid #999;
-  border-radius: 10px;
-  padding: 6px;
-  margin-bottom: 8px;
+  border: 1px solid var(--grey-3);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 10px;
 }
 
 .home-job-role,
@@ -573,21 +623,24 @@ button {
 .home-job-role a {
   color: #111;
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 17px;
 }
 
 .home-job-role span {
-  font-size: 0.65rem;
+  font-family: var(--font-caption);
+  font-size: 13px;
   margin-top: 4px;
   text-transform: uppercase;
 }
 
 .home-job-info {
-  font-size: 0.8rem;
+  font-size: 17px;
 }
 
 .home-label {
-  font-size: 0.6rem;
+  font-family: var(--font-caption);
+  text-transform: uppercase;
+  font-size: 13px;
   margin-bottom: 3px;
   letter-spacing: 0.05em;
 }
@@ -598,10 +651,10 @@ button {
   align-items: center;
   gap: 20px;
   background: white;
-  border: 1px solid #999;
-  border-radius: 10px;
-  padding: 8px;
-  margin-bottom: 8px;
+  border: 1px solid var(--grey-3);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 10px;
 }
 
 .candidate-name,
@@ -612,16 +665,18 @@ button {
 
 .candidate-name small,
 .candidate-education small {
-  font-size: 0.6rem;
+  font-family: var(--font-caption);
+  text-transform: uppercase;
+  font-size: 13px;
   margin-top: 3px;
 }
 
 .view-profile-btn {
-  background: #e8e8e8;
+  background: var(--grey-1);
   color: #111;
   text-decoration: none;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   white-space: nowrap;
 }
 
@@ -651,23 +706,53 @@ button {
 .compare-wrap { overflow-x: auto; }
 .compare-table { width: 100%; border-collapse: collapse; }
 .compare-table th,
-.compare-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
-.compare-table th { color: #6b7280; font-weight: 600; }
+.compare-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--grey-2); }
+.compare-table th { color: var(--text-muted); font-family: var(--font-caption); font-size: 13px; font-weight: 400; text-transform: uppercase; }
 .compare-actions { white-space: nowrap; }
 .compare-actions a,
 .compare-actions form { margin-right: 6px; }
-.compare-actions button,
-.cart-btn { width: auto; }   /* the global button style is full-width; these sit inline next to Apply */
+.compare-actions button { width: auto; }   /* the global button style is full-width; these sit inline next to Apply */
+
+/* job search: outlined search panel + outlined map (Jobs wireflow) */
+.search-panel { display: flex; flex-direction: column; gap: 15px; padding: 25px; margin-bottom: 25px;
+  border: 0.5px solid var(--outline); border-radius: var(--radius); }
+.search-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.search-field label { margin: 0; }
+.search-panel input:not([type="checkbox"]), .search-panel select { height: 49px; padding: 0 16px; border-radius: var(--radius-pill); }
+.search-row { display: flex; align-items: flex-start; gap: 15px; }
+.search-row .search-field { flex: 1; }
+.search-row .search-check { flex: 0 0 auto; }
+.search-check input { width: 35px; height: 35px; margin: 7px 0 0; accent-color: var(--primary); }
+.search-panel button { height: 35px; margin: 0; padding: 0; }
+.search-clear { align-self: center; color: var(--text-muted); }
+.map-frame { padding: 25px; margin-bottom: 25px; border: 0.5px solid var(--outline); border-radius: var(--radius-pill); }
+.map-frame #map { border-radius: 20px; }
+@media (max-width: 700px) { .search-row { flex-direction: column; align-items: stretch; } }
+
+/* whole job card opens the job: the title link's ::after covers the card; Apply sits above it */
+.clickable-card { position: relative; cursor: pointer; }
+.clickable-card:hover { border-color: var(--primary-light); }
+.clickable-card .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.clickable-card .manage-btn { position: relative; z-index: 1; }
+
+/* job detail: Report Job / Add to cart / Apply row beside the title (Individual Job wireflow) */
+.job-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 17px; }
+.job-actions form { margin: 0; }
+.job-action-btn { display: inline-flex; align-items: center; justify-content: center; width: auto; height: 55px;
+  margin: 0; padding: 10px; font: inherit; font-size: 16px; color: black; background: var(--grey-1);
+  border: none; border-radius: var(--radius); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.job-action-btn:hover { background: #d8d8d8; }
+.job-action-status { font-size: 16px; color: var(--text-muted); }
 
 /* story 19: the applicant count written inside each map circle */
 .leaflet-tooltip.cluster-count { background: none; border: none; box-shadow: none; color: white; font-weight: 700; }
 .leaflet-tooltip.cluster-count::before { display: none; }
 .applicant-map-layout { display: grid; grid-template-columns: 1fr 260px; gap: 16px; }
-.applicant-map-layout #map { height: 500px; border-radius: 8px; }
+.applicant-map-layout #map { height: 500px; border-radius: var(--radius); }
 .cluster-list { list-style: none; margin: 0; padding: 0; max-height: 500px; overflow-y: auto; }
 .cluster-list button { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 6px;
-  padding: 10px 12px; background: white; color: var(--ink); border: 1px solid #e5e7eb; border-radius: 8px; text-align: left; cursor: pointer; }
-.cluster-list button:hover { border-color: #2f6b4f; }
+  padding: 10px 12px; background: white; color: var(--ink); border: 1px solid var(--grey-3); border-radius: var(--radius); text-align: left; cursor: pointer; }
+.cluster-list button:hover { border-color: var(--primary-light); }
 @media (max-width: 700px) { .applicant-map-layout { grid-template-columns: 1fr; } }
 
 /* form field errors (signup) */
@@ -676,18 +761,18 @@ button {
 /* story 14: messaging */
 .profile-actions { display: flex; gap: 8px; }
 .conversation-row { display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 18px;
+  background: white; border: 1px solid var(--grey-3); border-radius: var(--radius); padding: 14px 18px;
   margin-bottom: 12px; color: var(--ink); text-decoration: none; }
-.conversation-row:hover { border-color: #999; }
+.conversation-row:hover { border-color: var(--primary-light); }
 .conversation-main { display: flex; flex-direction: column; min-width: 0; }
 .conversation-preview { color: #888; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .conversation-meta { display: flex; align-items: center; gap: 10px; color: #888; font-size: 0.8rem; white-space: nowrap; }
 .unread-badge { background: var(--accent); color: white; border-radius: 999px; padding: 1px 9px; font-weight: 600; }
 .thread { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
-.message-bubble { max-width: 75%; padding: 10px 14px; border-radius: 12px; }
+.message-bubble { max-width: 75%; padding: 10px 14px; border-radius: var(--radius); }
 .message-bubble small { display: block; margin-top: 4px; font-size: 0.75rem; opacity: 0.7; }
 .message-sent { align-self: flex-end; background: var(--accent); color: white; }
-.message-received { align-self: flex-start; background: #e8e8e8; }
+.message-received { align-self: flex-start; background: var(--grey-1); }
 .message-btn { width: auto; }   /* the global button style is full-width */
 
 /* story 16: saved candidate searches */
@@ -699,18 +784,6 @@ button {
 
 /* moderate */
 .moderate-page {
-  --primary: #3a63e6;
-  --primary-light: #80b5f9;
-  --secondary-blue: #e5f2ff;
-  --secondary-pink: #f7d9d7;
-  --secondary-yellow: #fcf8dc;
-  --grey-1: #e6e6e6;
-  --grey-2: #e0e0e0;
-  --grey-3: #aaaaaa;
-  --text: #1c1c1c;
-  --text-muted: #6b6b6b;
-  --navbar-height: 16px;
-
   max-width: 890px;
   margin: 0 auto;
   padding: 10px;
@@ -877,9 +950,11 @@ button {
   .moderate-page { padding-top: 32px; }
   .moderate-header h1 { font-size: 28px; }
   .listing-row { grid-template-columns: 1fr 1fr; }
-  .listing row > .listing-cell:first-child { grid-column: 1 / -1; }
+  .listing-row > .listing-cell:first-child { grid-column: 1 / -1; }
   .listing-row form { grid-column: 1 / -1; }
   .listing-btn { width: 100%; }
   .listing-cell.is-blank { display: none; }
   .listing-value { white-space: normal; }
 }
+/* profile edit: Delete is a small POST form beside Edit (the global button style is full-width) */
+.delete-btn { width: auto; margin-top: 0; font-size: inherit; }

@@ -38,6 +38,8 @@
               <span>Not specified</span>
             {% endif %}
           </div>
+
+          <a href="{% url 'applications:apply' job_id=job.id %}" class="manage-btn">Apply</a>
         </div>
       {% empty %}
         <p class="empty">No jobs available right now.</p>
