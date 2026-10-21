@@ -8,7 +8,8 @@ from django.contrib import messages
 # Create your views here.
 @login_required
 def apply(request, job_id):
-    job = get_object_or_404(Job, id=job_id)
+    ## only active jobs take applications (a removed or closed job 404s even if you type the url)
+    job = get_object_or_404(Job, id=job_id, status=Job.Status.ACTIVE)
 
     if not request.user.is_job_seeker:
         return redirect("jobs:detail", pk=job.id)

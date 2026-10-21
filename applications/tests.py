@@ -58,3 +58,14 @@ class ApplicantMapTests(TestCase):
         User.objects.create_user(username="sid", password="pw-sid-123")
         self.client.login(username="sid", password="pw-sid-123")
         self.assertRedirects(self.client.get(reverse("applications:map")), reverse("home"))
+
+    ## a removed job can't be applied to, even by typing the apply url
+    def test_cannot_apply_to_removed_job(self):
+        self.job.status = Job.Status.REMOVED
+        self.job.save()
+        User.objects.create_user(username="sid", password="pw-sid-123")
+        self.client.login(username="sid", password="pw-sid-123")
+
+        response = self.client.post(reverse("applications:apply", args=[self.job.id]))
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Application.objects.exists())

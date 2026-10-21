@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 {# Story 10: the seeker's saved jobs side by side. saved / applied_ids come from cart.views.cart #}
 {% block title %}Cart · Job Board{% endblock %}
 
@@ -34,7 +35,7 @@
             <td>{{ job.get_remote_type_display }}</td>
             <td>
               {% if job.salary_min or job.salary_max %}
-                ${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }} {{ job.get_salary_period_display }}
+                ${{ job.salary_min|default:"?"|intcomma }} – ${{ job.salary_max|default:"?"|intcomma }} {{ job.get_salary_period_display }}
               {% else %}
                 <span class="empty">Not listed</span>
               {% endif %}

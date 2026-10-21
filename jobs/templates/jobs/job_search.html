@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}Search Jobs · Job Board{% endblock %}
 
@@ -29,7 +30,7 @@
     <p><strong>{{ job.company }}</strong> · {{ job.location }} · {{ job.get_remote_type_display }}</p>
 
     {% if job.salary_min or job.salary_max %}
-      <p>Pay: ${{ job.salary_min|default:"?" }} – ${{ job.salary_max|default:"?" }} {{ job.get_salary_period_display }}</p>
+      <p>Pay: ${{ job.salary_min|default:"?"|intcomma }} – ${{ job.salary_max|default:"?"|intcomma }} {{ job.get_salary_period_display }}</p>
     {% endif %}
 
     {% if job.skill_list %}
