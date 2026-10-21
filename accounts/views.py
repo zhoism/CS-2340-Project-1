@@ -26,9 +26,32 @@ class HomeView(TemplateView):
 
         if self.request.user.is_authenticated:
             if self.request.user.is_job_seeker:
-                context["recommended_jobs"] = Job.objects.filter(
-                    status=Job.Status.ACTIVE
-                )[:3]
+                ## active jobs the seeker hasn't applied to yet
+                jobs = Job.objects.filter(status=Job.Status.ACTIVE).exclude(
+                    applications__applicant=self.request.user
+                )
+                profile = JobSeekerProfile.objects.filter(user=self.request.user).first()
+
+                seeker_skills = set()
+                if profile:
+                    seeker_skills = {skill.casefold() for skill in profile.skill_list()}
+
+                ## score each job by the share of its skills the seeker has
+                recommendations = []
+                for job in jobs:
+                    job_skills = {skill.casefold() for skill in job.skill_list}
+                    matching_skills = seeker_skills & job_skills
+
+                    if matching_skills:
+                        recommendations.append((len(matching_skills) / len(job_skills), job))
+
+                recommendations.sort(key=lambda rec: rec[0], reverse=True)
+
+                if recommendations:
+                    context["recommended_jobs"] = [job for score, job in recommendations[:3]]
+                else:
+                    ## no skills on the profile, or nothing matches: show the newest jobs instead
+                    context["recommended_jobs"] = jobs[:3]
 
             elif self.request.user.is_recruiter:
                 jobs = Job.objects.filter( posted_by=self.request.user, status=Job.Status.ACTIVE)
