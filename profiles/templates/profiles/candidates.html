@@ -12,6 +12,15 @@
     <button type="submit" class="btn btn-primary">Search</button>
   </form>
 
+  {% if request.GET %}
+    <form method="post" action="{% url 'saved_searches:save' %}" class="save-search-form">
+      {% csrf_token %}
+      <input type="hidden" name="query" value="{{ request.GET.urlencode }}">
+      <input type="text" name="name" maxlength="100" placeholder="Name this search" required>
+      <button type="submit" class="btn btn-primary save-search-btn">Save this search</button>
+    </form>
+  {% endif %}
+
   <hr class="divider">
 
   <div class="candidate-cards-grid">

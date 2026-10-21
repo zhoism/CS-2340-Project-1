@@ -682,3 +682,10 @@ button {
 .message-sent { align-self: flex-end; background: var(--accent); color: white; }
 .message-received { align-self: flex-start; background: #e8e8e8; }
 .message-btn { width: auto; }   /* the global button style is full-width */
+
+/* story 16: saved candidate searches */
+.saved-actions { display: flex; align-items: center; gap: 8px; }
+.saved-actions button { width: auto; margin-top: 0; }   /* the global button style is full-width */
+.save-search-form { margin-top: 16px; }
+.save-search-form input[type="text"] { margin-bottom: 8px; }
+.save-search-btn { width: auto; }

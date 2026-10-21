@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'cart',
     'reports',
     'messaging',
+    'saved_searches',
 ]
 
 ## currently added accounts

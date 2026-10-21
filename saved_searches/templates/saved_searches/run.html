@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{# Story 16: the candidates matching one saved search. search / candidates / new_ids come from saved_searches.views.search_run #}
+{% block title %}{{ search.name }} · Job Board{% endblock %}
+
+{% block content %}
+<div class="jobs-header">
+  <h1>{{ search.name }}</h1>
+  <a class="create-job-btn" href="{% url 'saved_searches:list' %}">All saved searches</a>
+</div>
+
+<div class="skills-wrap">
+  {% for key, value in search.filters.items %}
+    <span class="skill-pill">{{ key|capfirst }}: {{ value }}</span>
+  {% endfor %}
+</div>
+
+<hr class="divider">
+
+{% for candidate in candidates %}
+  <div class="entry-card candidate-card">
+    <h3>
+      <a href="{% url 'profiles:candidate_profile' candidate.user.id %}" class="card-link">
+        {{ candidate.user.get_full_name|default:candidate.user.username }}</a>
+      {% if candidate.pk in new_ids %}<span class="unread-badge">New</span>{% endif %}
+    </h3>
+
+    {% if candidate.show_location and candidate.location %}
+      <p><strong>Location:</strong> {{ candidate.location }}</p>
+    {% endif %}
+
+    {% if candidate.show_headline and candidate.headline %}
+      <p><strong>Headline:</strong> {{ candidate.headline }}</p>
+    {% endif %}
+
+    {% if candidate.show_skills %}
+      <div class="skills-wrap">
+        {% for skill in candidate.skill_list %}
+          <span class="skill-pill">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <a href="{% url 'messaging:conversation' candidate.user.id %}" class="btn btn-primary">Message Candidate</a>
+    <a href="{% url 'profiles:email_candidate' candidate.user.id %}" class="btn btn-primary">Email Candidate</a>
+  </div>
+{% empty %}
+  <p class="empty">No candidates match this search right now.</p>
+{% endfor %}
+{% endblock %}

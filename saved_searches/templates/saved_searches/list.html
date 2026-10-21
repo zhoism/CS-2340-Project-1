@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{# Story 16: a recruiter's saved candidate searches. rows comes from saved_searches.views.search_list #}
+{% block title %}Saved searches · Job Board{% endblock %}
+
+{% block content %}
+<div class="jobs-header">
+  <h1>Saved Searches</h1>
+  <a class="create-job-btn" href="{% url 'profiles:candidate_search' %}">+ New Search</a>
+</div>
+
+{% for row in rows %}
+  <div class="candidate-row">
+    <div class="candidate-name">
+      <span>{{ row.search.name }}</span>
+      <div class="skills-wrap">
+        {% for key, value in row.search.filters.items %}
+          <span class="skill-pill">{{ key|capfirst }}: {{ value }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="candidate-education">
+      <small>NEW CANDIDATES</small>
+      <span>{{ row.new_count }}</span>
+    </div>
+
+    <div class="saved-actions">
+      <a class="view-profile-btn" href="{% url 'saved_searches:run' row.search.pk %}">View Results</a>
+      <form method="post" action="{% url 'saved_searches:delete' row.search.pk %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+{% empty %}
+  <p class="empty">No saved searches yet. Search for candidates, then save the search to hear about new matches.</p>
+  <a class="btn-primary" href="{% url 'profiles:candidate_search' %}">Search candidates</a>
+{% endfor %}
+{% endblock %}
